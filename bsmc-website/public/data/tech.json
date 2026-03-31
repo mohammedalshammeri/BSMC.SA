@@ -1,0 +1,44 @@
+[
+  {
+    "id": 1,
+    "name": { "ar": "منصة بيع ذكية", "en": "Smart E-Commerce Platform" },
+    "category": { "ar": "منصة ويب", "en": "Web Platform" },
+    "description": {
+      "ar": "نظام متكامل لإدارة الطلبات والولاء والمخزون — يخدم مئات الآلاف من المستخدمين يومياً.",
+      "en": "Fully integrated order, loyalty & inventory system — serving hundreds of thousands daily."
+    },
+    "video": "/videos/tech/ecommerce.mp4",
+    "poster": "/images/portfolio/tech/ecommerce.jpg",
+    "tech": ["React", "Next.js", "Node.js", "PostgreSQL", "AWS"],
+    "metric": { "value": "+300K", "label": { "ar": "مستخدم", "en": "Users" } },
+    "year": "2024"
+  },
+  {
+    "id": 2,
+    "name": { "ar": "تطبيق توصيل سريع", "en": "Rapid Delivery App" },
+    "category": { "ar": "تطبيق جوال", "en": "Mobile App" },
+    "description": {
+      "ar": "iOS وAndroid لتتبع الطلبات لحظياً مع نظام GPS فوري وواجهة مستخدم بسيطة جداً.",
+      "en": "iOS & Android real-time order tracking with live GPS and ultra-clean UI."
+    },
+    "video": "/videos/tech/delivery.mp4",
+    "poster": "/images/portfolio/tech/delivery.jpg",
+    "tech": ["Flutter", "Firebase", "Google Maps API"],
+    "metric": { "value": "+50K", "label": { "ar": "طلب/يوم", "en": "Daily Orders" } },
+    "year": "2024"
+  },
+  {
+    "id": 3,
+    "name": { "ar": "نظام إدارة الموارد البشرية", "en": "HR Management System" },
+    "category": { "ar": "برمجيات مؤسسية", "en": "Enterprise Software" },
+    "description": {
+      "ar": "منصة شاملة لإدارة الموظفين والرواتب والإجازات والأداء لمؤسسات الأعمال الكبيرة.",
+      "en": "End-to-end staff, payroll, leave & performance platform for large enterprises."
+    },
+    "video": "/videos/tech/hrms.mp4",
+    "poster": "/images/portfolio/tech/hrms.jpg",
+    "tech": ["Angular", "Python", "Django", "Docker"],
+    "metric": { "value": "15+", "label": { "ar": "شركة كبرى", "en": "Enterprises" } },
+    "year": "2023"
+  }
+]

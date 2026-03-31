@@ -1,0 +1,55 @@
+[
+  {
+    "id": 1,
+    "name": { "ar": "حملة إطلاق هوية", "en": "Brand Identity Launch" },
+    "client": { "ar": "علامة تجارية وطنية", "en": "National Brand" },
+    "description": {
+      "ar": "حملة تسويقية ضخمة أطلقنا فيها هوية بصرية كاملة عبر كل المنصات — أكثر من 5 مليون مشاهدة في أسبوع.",
+      "en": "A full brand identity campaign launched across all platforms — over 5M impressions in one week."
+    },
+    "video": "/videos/marketing/brand-launch.mp4",
+    "images": [
+      "/images/portfolio/marketing/brand-launch/01.jpg",
+      "/images/portfolio/marketing/brand-launch/02.jpg",
+      "/images/portfolio/marketing/brand-launch/03.jpg"
+    ],
+    "metric": { "value": "+5M", "label": { "ar": "وصول", "en": "Reach" } },
+    "tags": ["Meta Ads", "TikTok", "Snapchat", "Branding"],
+    "year": "2024"
+  },
+  {
+    "id": 2,
+    "name": { "ar": "تسويق أداء متقدم", "en": "Advanced Performance Marketing" },
+    "client": { "ar": "متجر إلكتروني", "en": "E-Commerce Store" },
+    "description": {
+      "ar": "حملات Google وMeta مدفوعة أضاعفنا فيها ROAS بـ 3x وزدنا المبيعات 300% خلال 90 يوماً.",
+      "en": "Google & Meta paid campaigns that tripled ROAS and grew sales 300% in 90 days."
+    },
+    "video": "/videos/marketing/performance.mp4",
+    "images": [
+      "/images/portfolio/marketing/performance/01.jpg",
+      "/images/portfolio/marketing/performance/02.jpg"
+    ],
+    "metric": { "value": "300%", "label": { "ar": "نمو المبيعات", "en": "Sales Growth" } },
+    "tags": ["Google Ads", "Meta Ads", "Data Analytics", "CRO"],
+    "year": "2024"
+  },
+  {
+    "id": 3,
+    "name": { "ar": "إدارة محتوى شامل", "en": "Full Content Management" },
+    "client": { "ar": "شركة عقارية", "en": "Real Estate Company" },
+    "description": {
+      "ar": "إدارة كاملة لجميع قنوات التواصل الاجتماعي، إنتاج محتوى يومي، وتحليل البيانات لرفع التفاعل.",
+      "en": "Full social media management, daily content production & analytics to maximize engagement."
+    },
+    "video": "/videos/marketing/content.mp4",
+    "images": [
+      "/images/portfolio/marketing/content/01.jpg",
+      "/images/portfolio/marketing/content/02.jpg",
+      "/images/portfolio/marketing/content/03.jpg"
+    ],
+    "metric": { "value": "+80%", "label": { "ar": "تفاعل", "en": "Engagement" } },
+    "tags": ["Content Creation", "SEO", "Instagram", "Snapchat"],
+    "year": "2023"
+  }
+]

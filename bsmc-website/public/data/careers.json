@@ -1,0 +1,13 @@
+[
+  {
+    "id": 1,
+    "title": { "ar": "مطور Full-Stack", "en": "Full-Stack Developer" },
+    "department": { "ar": "التقنية", "en": "Technology" },
+    "type": { "ar": "دوام كامل", "en": "Full-time" },
+    "location": { "ar": "حائل، المملكة العربية السعودية", "en": "Hail, Saudi Arabia" },
+    "description": { "ar": "نبحث عن مطور Full-Stack متمكن لبناء تطبيقات وأنظمة متكاملة.", "en": "We're looking for a skilled Full-Stack developer to build integrated applications and systems." },
+    "requirements": ["خبرة 3+ سنوات في React وNode.js", "معرفة بقواعد البيانات SQL وNoSQL", "خبرة في AWS أو Azure"],
+    "benefits": ["راتب تنافسي", "تأمين طبي", "بيئة عمل مرنة"],
+    "active": true
+  }
+]

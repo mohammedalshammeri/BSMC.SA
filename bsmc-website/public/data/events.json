@@ -1,0 +1,59 @@
+[
+  {
+    "id": 1,
+    "name": { "ar": "مؤتمر قمة الابتكار التقني", "en": "Tech Innovation Summit" },
+    "type": { "ar": "مؤتمر دولي", "en": "International Conference" },
+    "location": { "ar": "حائل، المملكة العربية السعودية", "en": "Hail, Saudi Arabia" },
+    "description": {
+      "ar": "نظمنا مؤتمراً دولياً لقادة التقنية مع أكثر من 10,000 زائر، منصات عرض تقنية، وضيوف شرف من كبار الشركات العالمية.",
+      "en": "Organized a world-class tech conference for 10,000+ attendees with exhibition stages, VIP guests from leading global companies."
+    },
+    "video": "/videos/events/tech-summit.mp4",
+    "images": [
+      "/images/portfolio/events/tech-summit/01.jpg",
+      "/images/portfolio/events/tech-summit/02.jpg",
+      "/images/portfolio/events/tech-summit/03.jpg",
+      "/images/portfolio/events/tech-summit/04.jpg"
+    ],
+    "metric": { "value": "10K+", "label": { "ar": "زائر", "en": "Visitors" } },
+    "tags": ["Conference Management", "AV Production", "VIP Protocol", "Live Streaming"],
+    "year": "2024"
+  },
+  {
+    "id": 2,
+    "name": { "ar": "مهرجان الترفيه السنوي", "en": "Annual Entertainment Festival" },
+    "type": { "ar": "مهرجان وترفيه", "en": "Festival & Entertainment" },
+    "location": { "ar": "حائل", "en": "Hail" },
+    "description": {
+      "ar": "مهرجان ترفيهي أسبوعي كامل — إدارة الفعالية بالكامل من إضاءة، وصوت، وضيوف، وتنسيق لوجستي دقيق.",
+      "en": "A full-week entertainment festival — complete event management from lighting, sound, talent and precise logistics."
+    },
+    "video": "/videos/events/festival.mp4",
+    "images": [
+      "/images/portfolio/events/festival/01.jpg",
+      "/images/portfolio/events/festival/02.jpg",
+      "/images/portfolio/events/festival/03.jpg"
+    ],
+    "metric": { "value": "+5K", "label": { "ar": "حضور/يوم", "en": "Daily Attendance" } },
+    "tags": ["Stage Production", "Lighting & Sound", "Talent Management", "Logistics"],
+    "year": "2024"
+  },
+  {
+    "id": 3,
+    "name": { "ar": "حفل إطلاق منتج فاخر", "en": "Luxury Product Launch" },
+    "type": { "ar": "حفل إطلاق", "en": "Launch Event" },
+    "location": { "ar": "الرياض", "en": "Riyadh" },
+    "description": {
+      "ar": "حفل إطلاق احترافي لمنتج فاخر بتجربة بصرية لا تُنسى — ديكور، إضاءة، وتغطية إعلامية كاملة.",
+      "en": "A premium product launch event with unforgettable visual experience — decor, lighting & full media coverage."
+    },
+    "video": "/videos/events/product-launch.mp4",
+    "images": [
+      "/images/portfolio/events/product-launch/01.jpg",
+      "/images/portfolio/events/product-launch/02.jpg"
+    ],
+    "metric": { "value": "VIP", "label": { "ar": "تجربة فاخرة", "en": "Luxury Experience" } },
+    "tags": ["Brand Experience", "Decor & Design", "Media Coverage", "VIP Management"],
+    "year": "2024"
+  }
+]

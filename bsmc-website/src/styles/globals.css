@@ -1,0 +1,449 @@
+@import "tailwindcss";
+
+/* =============================================
+   BSMC Design System — Tailwind v4 CSS Tokens
+   ============================================= */
+
+@theme {
+  /* Elegant Corporate Tech Theme */
+  --color-bg:              #0A0A0C; /* Deep Space Gray */
+  --color-surface:         #121215; /* Elevated Surface */
+  --color-surface-hover:   #1A1A1F;
+  --color-brand-accent:    #63A59F; /* BSMC Teal — Official Brand Color */
+  --color-brand-accent-glow: rgba(99, 165, 159, 0.15);
+  --color-text-main:       #FAFAFA; /* Crisp White */
+  --color-text-muted:      #A1A1AA; /* Soft Gray */
+  --color-brand-gray:      #b4b4b4;
+  --color-brand-black:     #000000;
+  --color-brand-white:     #ffffff;
+  --color-brand-dark-80:   rgba(6,14,12,0.8);
+  --color-brand-dark-60:   rgba(6,14,12,0.6);
+  --color-brand-accent-20: rgba(99,165,159,0.2);
+
+  /* Typography */
+  --font-display:  var(--font-geist-sans), 'Century Gothic', 'Futura', sans-serif;
+  --font-arabic:   var(--font-noto-arabic), 'Noto Sans Arabic', sans-serif;
+  --font-mono:     var(--font-geist-mono), 'JetBrains Mono', monospace;
+
+  /* Fluid font sizes — pushed larger */
+  --text-display-2xl: clamp(4rem, 13vw, 16rem);
+  --text-display-xl:  clamp(3rem,  9vw, 12rem);
+  --text-display-lg:  clamp(2rem,  5vw,  7rem);
+  --text-display-md:  clamp(1.5rem, 3vw,  4rem);
+
+  /* Spacing */
+  --spacing-section: clamp(6rem, 12vh, 12rem);
+
+  /* Easing */
+  --ease-out-expo:    cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-expo: cubic-bezier(0.87, 0, 0.13, 1);
+  --ease-out-quart:   cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+/* =============================================
+   Base Reset
+   ============================================= */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: auto; /* Lenis handles this */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  background-color: var(--color-bg);
+  color: var(--color-brand-white);
+  font-family: var(--font-display);
+  overflow-x: hidden;
+  cursor: none; /* Custom cursor takes over */
+}
+
+/* RTL body */
+[dir="rtl"] body,
+[dir="rtl"] {
+  font-family: var(--font-arabic);
+}
+
+/* En font force */
+[dir="ltr"] {
+  font-family: var(--font-display);
+}
+
+/* =============================================
+   Selection
+   ============================================= */
+
+::selection {
+  background-color: var(--color-brand-accent);
+  color: var(--color-brand-dark);
+}
+
+/* =============================================
+   Scrollbar 
+   ============================================= */
+
+::-webkit-scrollbar {
+  width: 4px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-bg);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-brand-accent);
+  border-radius: 2px;
+}
+
+/* =============================================
+   Typography Utilities
+   ============================================= */
+
+.text-display-2xl { font-size: var(--text-display-2xl); }
+.text-display-xl  { font-size: var(--text-display-xl);  }
+.text-display-lg  { font-size: var(--text-display-lg);  }
+.text-display-md  { font-size: var(--text-display-md);  }
+
+/* =============================================
+   Reveal Animation Wrappers
+   ============================================= */
+
+.reveal-container {
+  overflow: hidden;
+}
+
+.reveal-text {
+  display: block;
+  will-change: transform;
+}
+
+/* =============================================
+   Gradient Overlays
+   ============================================= */
+
+.gradient-dark-bottom {
+  background: linear-gradient(to bottom, transparent, var(--color-bg));
+}
+
+.gradient-dark-top {
+  background: linear-gradient(to top, transparent, var(--color-bg));
+}
+
+/* =============================================
+   Section Spacing
+   ============================================= */
+
+.section-padding {
+  padding-top: var(--spacing-section);
+  padding-bottom: var(--spacing-section);
+}
+
+/* Consistent thin separator line */
+.section-rule {
+  width: 100%;
+  height: 1px;
+  background: rgba(255,255,255,0.07);
+}
+
+/* =============================================
+   Hero word clip — enables per-word reveal
+   ============================================= */
+
+.hero-word {
+  will-change: transform, opacity;
+}
+
+/* =============================================
+   Lenis Smooth Scroll
+   ============================================= */
+
+html.lenis, html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+/* =============================================
+   Hero animated background
+   ============================================= */
+
+/* Ambient colour orbs that drift slowly — replaces ClothMesh GPU cloth */
+.hero-ambient {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.hero-ambient::before,
+.hero-ambient::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(120px);
+  opacity: 0;
+  animation: ambientDrift 18s ease-in-out infinite;
+}
+
+.hero-ambient::before {
+  width: 65vw;
+  height: 65vw;
+  background: radial-gradient(circle, rgba(16,61,71,0.55) 0%, transparent 70%);
+  top: -20%;
+  right: -15%;
+  animation-delay: 0s;
+}
+
+.hero-ambient::after {
+  width: 55vw;
+  height: 55vw;
+  background: radial-gradient(circle, rgba(99,165,159,0.18) 0%, transparent 70%);
+  bottom: -20%;
+  left: -10%;
+  animation-delay: -9s;
+}
+
+/* Fade in after LoadingScreen exits */
+.hero-ambient.is-visible::before,
+.hero-ambient.is-visible::after {
+  opacity: 1;
+}
+
+@keyframes ambientDrift {
+  0%   { transform: translate(0, 0) scale(1); }
+  33%  { transform: translate(3%, 4%) scale(1.06); }
+  66%  { transform: translate(-2%, 2%) scale(0.97); }
+  100% { transform: translate(0, 0) scale(1); }
+}
+
+/* Thin vertical scan line — moves across hero slowly, Lusion-like */
+.hero-scanline {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.hero-scanline::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -2px;
+  width: 1px;
+  height: 100%;
+  background: linear-gradient(to bottom, transparent, rgba(99,165,159,0.18), transparent);
+  animation: scanMove 12s linear infinite;
+}
+
+@keyframes scanMove {
+  from { transform: translateX(0); }
+  to   { transform: translateX(100vw); }
+}
+
+/* =============================================
+   Noise Texture Overlay (premium effect)
+   ============================================= */
+
+.noise-overlay::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0.04;
+}
+
+/* =============================================
+   Custom Cursor
+   ============================================= */
+
+.cursor-dot {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 8px;
+  height: 8px;
+  background: #ffffff;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 99999;
+  /* translate(-50%,-50%) is baked into GSAP x/y via xPercent/yPercent */
+  margin-top: -4px;
+  margin-left: -4px;
+  /* KEY Lusion signature: dot inverts whatever colour sits below it */
+  mix-blend-mode: difference;
+  will-change: transform;
+}
+
+.cursor-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 40px;
+  height: 40px;
+  border: 1.5px solid rgba(255,255,255,0.4);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 99998;
+  margin-top: -20px;
+  margin-left: -20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  will-change: transform;
+  /* GSAP animates width/height/border-color — no CSS transitions needed */
+}
+
+/* text label inside ring (e.g. "View Work", "Play") */
+.cursor-ring-text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.5rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #ffffff;
+  opacity: 0;
+  scale: 0;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* =============================================
+   Line Clamp Utilities
+   ============================================= */
+
+.line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* =============================================
+   RTL Flip Utilities
+   ============================================= */
+
+[dir="rtl"] .ltr-only { display: none; }
+[dir="ltr"] .rtl-only { display: none; }
+[dir="rtl"] .flip-rtl  { transform: scaleX(-1); }
+
+/* =============================================
+   Magnetic Button Base
+   ============================================= */
+
+.magnetic-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  will-change: transform;
+}
+
+/* =============================================
+   Reduced Motion Support
+   ============================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* =============================================
+   عواطف AI Chat — Animations & Styles
+   ============================================= */
+
+/* Breathing glow behind logo */
+.awatif-breathe {
+  animation: awatif-breathe 3s ease-in-out infinite;
+}
+@keyframes awatif-breathe {
+  0%, 100% { opacity: 0.4; transform: scale(1.3); }
+  50% { opacity: 0.7; transform: scale(1.6); }
+}
+
+/* Online status pulse dot */
+.awatif-pulse-dot {
+  animation: awatif-pulse-dot 2s ease-in-out infinite;
+}
+@keyframes awatif-pulse-dot {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.5); }
+  50% { box-shadow: 0 0 0 4px rgba(52, 211, 153, 0); }
+}
+
+/* Floating button ping rings */
+.awatif-ping-1 {
+  animation: awatif-ping 3s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+.awatif-ping-2 {
+  animation: awatif-ping 3s cubic-bezier(0, 0, 0.2, 1) infinite 1s;
+}
+@keyframes awatif-ping {
+  0% { transform: scale(1); opacity: 0.5; }
+  100% { transform: scale(1.8); opacity: 0; }
+}
+
+/* Message slide in */
+.awatif-msg-in {
+  animation: awatif-msg-in 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes awatif-msg-in {
+  from { opacity: 0; transform: translateY(10px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Welcome fade in */
+.awatif-fade-in {
+  animation: awatif-fade-in 0.5s ease-out both;
+}
+@keyframes awatif-fade-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Typing cursor blink */
+.awatif-cursor {
+  animation: awatif-cursor 0.8s steps(2) infinite;
+}
+@keyframes awatif-cursor {
+  0% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+/* Typing dots */
+.awatif-dot-1 { animation: awatif-dot 1.2s ease-in-out infinite; }
+.awatif-dot-2 { animation: awatif-dot 1.2s ease-in-out 0.2s infinite; }
+.awatif-dot-3 { animation: awatif-dot 1.2s ease-in-out 0.4s infinite; }
+@keyframes awatif-dot {
+  0%, 100% { opacity: 0.3; transform: scale(0.8); }
+  50% { opacity: 1; transform: scale(1.2); }
+}
+
+/* Custom scrollbar for chat */
+.awatif-scrollbar::-webkit-scrollbar { width: 4px; }
+.awatif-scrollbar::-webkit-scrollbar-track { background: transparent; }
+.awatif-scrollbar::-webkit-scrollbar-thumb { background: rgba(99, 165, 159, 0.15); border-radius: 10px; }
+.awatif-scrollbar::-webkit-scrollbar-thumb:hover { background: rgba(99, 165, 159, 0.3); }
+
+.awatif-scrollbar-x::-webkit-scrollbar { height: 3px; }
+.awatif-scrollbar-x::-webkit-scrollbar-track { background: transparent; }
+.awatif-scrollbar-x::-webkit-scrollbar-thumb { background: rgba(99, 165, 159, 0.1); border-radius: 10px; }

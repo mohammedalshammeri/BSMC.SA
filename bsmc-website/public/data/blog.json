@@ -1,0 +1,26 @@
+[
+  {
+    "id": 1,
+    "slug": "why-your-brand-needs-digital-transformation",
+    "category": { "ar": "تقنية", "en": "Technology" },
+    "title": { "ar": "لماذا يحتاج عملك لتحول رقمي كامل في 2025؟", "en": "Why Your Business Needs a Full Digital Transformation in 2025" },
+    "excerpt": { "ar": "الشركات التي لم تنتقل للرقمية حتى الآن ليست متأخرة فقط — هي في خطر حقيقي.", "en": "Businesses that haven't gone digital yet aren't just behind — they're at real risk." },
+    "cover": "/images/blog/digital-transformation.jpg",
+    "author": { "ar": "فريق BSMC التقني", "en": "BSMC Tech Team" },
+    "date": "2025-01-15",
+    "readTime": { "ar": "6 دقائق", "en": "6 min read" },
+    "featured": true
+  },
+  {
+    "id": 2,
+    "slug": "performance-marketing-basics",
+    "category": { "ar": "تسويق", "en": "Marketing" },
+    "title": { "ar": "ما هو تسويق الأداء وكيف يضاعف مبيعاتك؟", "en": "What is Performance Marketing & How Does It Multiply Your Sales?" },
+    "excerpt": { "ar": "كثير من الشركات تنفق على الإعلانات دون أن تعرف ما الذي تحصل عليه.", "en": "Many companies spend on ads without knowing what they're getting back." },
+    "cover": "/images/blog/performance-marketing.jpg",
+    "author": { "ar": "فريق BSMC للتسويق", "en": "BSMC Marketing Team" },
+    "date": "2025-02-10",
+    "readTime": { "ar": "5 دقائق", "en": "5 min read" },
+    "featured": false
+  }
+]

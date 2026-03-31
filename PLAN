@@ -1,0 +1,455 @@
+You are an elite world-class creative frontend engineer, motion designer, and interaction developer.
+
+Your task is to build a premium agency website that matches the sophistication, structure, motion language, pacing, and luxury interactive feel of Lusion.co as closely as possible in experience and polish — but fully adapted for Business Solutions Marketing (BSMC), with original branded content, original layout assets, and original implementation.
+
+Do NOT make it generic.
+Do NOT make it look like a template.
+Do NOT simplify the experience.
+The final result must feel like a top-tier global digital studio website.
+
+==================================================
+PROJECT IDENTITY
+==================================================
+
+Brand:
+Business Solutions Marketing (BSMC)
+
+Market:
+Saudi Arabia only
+
+Primary city:
+Hail, Saudi Arabia
+
+Email:
+info@bsmc.sa
+
+Languages:
+- Arabic
+- English
+
+IMPORTANT LANGUAGE RULES:
+- Arabic version must be fully RTL
+- English version must be fully LTR
+- Both versions must feel equally premium
+- Language switch must be seamless and elegant
+- Preserve layout quality in both directions
+- Do not just mirror blindly; adapt spacing and composition for RTL
+
+Brand colors:
+- Primary dark: #103D47
+- Secondary accent: #63A59F
+- Neutral gray: #b4b4b4
+- Black: #000000
+- White: #ffffff
+
+Typography:
+- English: elegant geometric/grotesk style similar to Century Gothic
+- Arabic: premium modern Arabic typeface with luxury feel
+- Large bold display headings
+- Refined body text
+- Strong spacing discipline
+
+==================================================
+CORE BUSINESS PILLARS
+==================================================
+
+BSMC provides 3 equally important pillars:
+
+1. Marketing
+- Social media management
+- digital marketing campaigns
+- branding
+- content creation
+- copywriting
+- voice over / audio production
+- photography and videography
+- performance marketing
+- campaign strategy
+
+2. Technology
+- websites
+- mobile apps
+- business systems
+- custom digital platforms
+- UI/UX design
+- business automation
+- digital transformation solutions
+
+3. Events
+- event planning
+- event operations
+- exhibition management
+- booth and stand setup
+- attendee registration
+- live streaming
+- media coverage
+- event branding
+- pre-event / during-event / post-event marketing
+
+All 3 pillars must feel equally strong and equally premium.
+
+==================================================
+EXPERIENCE DIRECTION
+==================================================
+
+The website must feel extremely close to the following experience qualities:
+
+- cinematic
+- futuristic but elegant
+- minimal but emotionally rich
+- highly interactive
+- art-directed
+- premium agency feel
+- immersive scrolling
+- confident typography
+- visual storytelling
+- sleek motion language
+- precise hover states
+- high-end transitions
+- editorial composition
+- dark luxury atmosphere
+
+This should feel like a global award-level studio site.
+
+Do not create a normal business website.
+Do not create a common corporate SaaS site.
+Do not create a typical marketing agency landing page.
+
+==================================================
+REFERENCE EXPERIENCE TO MATCH
+==================================================
+
+Match the structural energy and premium pacing of Lusion.co’s homepage, which currently includes:
+- minimal top navigation
+- a strong opening statement in the hero
+- short exploratory cues
+- compact studio introduction
+- a featured work showcase
+- a philosophy/value section
+- strong final CTA
+- simple premium contact/footer area
+This overall sequence and pacing should inspire the website architecture here. :contentReference[oaicite:1]{index=1}
+
+Also capture these interaction principles:
+- smooth scrolling
+- dramatic section reveals
+- premium hover effects
+- immersive project cards
+- elegant pacing between sections
+- minimal clutter
+- high confidence visual hierarchy
+
+==================================================
+TECH STACK
+==================================================
+
+Use:
+- Next.js (App Router)
+- TypeScript
+- Tailwind CSS
+- Framer Motion
+- GSAP
+- Lenis for smooth scrolling
+- optional React Three Fiber / Three.js for subtle premium hero visuals only
+- next/image for optimization
+
+The codebase must be clean, scalable, and production-ready.
+
+==================================================
+SITE ARCHITECTURE
+==================================================
+
+Create a world-class website with these pages/routes:
+
+1. Home
+2. About
+3. Services
+4. Work / Projects
+5. Events
+6. Contact
+
+Also support featured project detail pages:
+- /work/[slug]
+
+Optional:
+- quote request modal or dedicated request section
+
+==================================================
+HOME PAGE EXPERIENCE
+==================================================
+
+The homepage must be highly art-directed and carefully paced.
+
+SECTION 1 — HERO
+- Full viewport immersive hero
+- animated premium background or subtle 3D object
+- oversized luxury headline in Arabic and English
+- one short supporting sentence
+- CTA buttons:
+  - Start Your Project
+  - View Our Work
+- elegant motion intro
+- premium cursor behavior if suitable
+- subtle “scroll to explore” cue
+- must instantly feel expensive and world-class
+
+Arabic hero example tone:
+"نصنع حلولًا تسويقية وتقنية وتجارب فعاليات ترتقي بعلامتك إلى مستوى استثنائي"
+
+English hero tone:
+"We craft marketing, technology, and event experiences that elevate ambitious brands."
+
+SECTION 2 — SHORT INTRO
+- compact company introduction
+- editorial layout
+- one strong paragraph about BSMC
+- one smaller supporting paragraph
+- motion reveal on scroll
+
+SECTION 3 — FEATURED WORK
+- large showcase grid inspired by premium studio sites
+- 6–8 featured projects
+- immersive cards
+- hover animation:
+  - image scale
+  - overlay motion
+  - project meta reveal
+- each card should feel collectible / luxurious
+- clicking opens beautiful project page
+
+SECTION 4 — THREE PILLARS
+- Marketing / Technology / Events
+- each pillar gets a strong visual card
+- animated reveal
+- short luxury description
+- premium iconography or abstract visuals
+- equal emphasis for all three
+
+SECTION 5 — VALUE / PHILOSOPHY
+- talk about strategy, creativity, execution, and Saudi market understanding
+- refined editorial composition
+- not too much text
+- emotionally confident tone
+
+SECTION 6 — TRUST / CREDIBILITY
+- client logos
+- selected industries
+- metrics / achievements
+- use elegant motion counters only if tasteful
+- this section must feel premium, not salesy
+
+SECTION 7 — CTA
+- emotionally strong final section
+- short bold line
+- clear action
+- request quote / start project
+- premium layout and transitions
+
+SECTION 8 — FOOTER
+- elegant footer
+- contact
+- email
+- city
+- social placeholders
+- bilingual support
+- minimal but luxurious
+
+==================================================
+SERVICES PAGE
+==================================================
+
+Create a premium services page with three master categories:
+- Marketing
+- Technology
+- Events
+
+Each category:
+- strong heading
+- short brand statement
+- service list
+- visual block
+- animated reveal
+- optional sticky-scroll storytelling
+
+The Events section must explicitly include:
+- event planning
+- exhibitions
+- booth setup
+- attendee registration
+- live streaming
+- media coverage
+- event branding
+- event marketing
+
+==================================================
+WORK / PROJECTS PAGE
+==================================================
+
+Create a highly visual case study archive.
+- masonry or premium grid feel
+- strong filtering / category tags if elegant
+- hover states must feel exceptional
+- categories:
+  - Marketing
+  - Technology
+  - Events
+
+Each project detail page should include:
+- hero media
+- project overview
+- challenge
+- solution
+- deliverables
+- results
+- gallery
+- next project navigation
+
+==================================================
+ABOUT PAGE
+==================================================
+
+Must feel premium, not boring.
+Include:
+- company story
+- vision
+- mission
+- what makes BSMC different
+- integrated model: marketing + technology + events
+- Saudi market understanding
+- elegant rhythm and visual composition
+
+==================================================
+CONTACT EXPERIENCE
+==================================================
+
+Create a premium contact section and/or page with:
+- Name
+- Company
+- Phone
+- Email
+- Service interest
+- Budget range (optional)
+- Message
+
+Add:
+- Hail, Saudi Arabia
+- info@bsmc.sa
+
+The form UI must feel luxury and modern.
+
+==================================================
+MOTION SYSTEM
+==================================================
+
+This is critical.
+
+Build a refined motion design system:
+- smooth scrolling
+- fade-up and mask reveals
+- staggered text entrances
+- subtle parallax
+- premium hover interactions
+- magnetic buttons if tasteful
+- image transitions
+- section pacing
+- elegant page transitions
+
+Do NOT overdo the animation.
+The motion must feel expensive, not noisy.
+
+Avoid:
+- cheap glow effects
+- excessive floating animations
+- random motion everywhere
+- gimmicky loaders
+- flashy effects that harm clarity
+
+==================================================
+VISUAL RULES
+==================================================
+
+- dark premium foundation using #103D47
+- accent moments with #63A59F
+- high contrast typography
+- strong white space
+- oversized headings
+- disciplined layout grid
+- minimal clutter
+- editorial balance
+- polished card design
+- sophisticated section transitions
+
+==================================================
+RESPONSIVENESS
+==================================================
+
+The site must be excellent on:
+- desktop
+- tablet
+- mobile
+
+Important:
+- preserve premium feeling on mobile
+- maintain strong typography hierarchy
+- keep animations smooth and lighter on mobile
+- ensure Arabic RTL remains beautiful on smaller screens
+
+==================================================
+PERFORMANCE
+==================================================
+
+The experience must remain fast.
+Implement:
+- optimized images
+- lazy loading
+- controlled animation triggers
+- reduced motion support
+- clean bundle usage
+- careful 3D usage only if it performs well
+
+Do not sacrifice performance for visual effects.
+
+==================================================
+DELIVERABLES
+==================================================
+
+Build the project with:
+1. complete folder structure
+2. reusable components
+3. bilingual content architecture
+4. theme/token setup using the provided brand colors
+5. responsive layouts
+6. premium motion system
+7. original branded placeholder content ready for real assets
+8. sample project data structure
+9. clean readable code
+
+Also include:
+- a content file or CMS-ready JSON structure for Arabic and English content
+- reusable section components
+- project card component
+- language switcher
+- navigation menu
+- footer
+- form components
+
+==================================================
+FINAL CREATIVE GOAL
+==================================================
+
+The final result should make the viewer say:
+“This feels like a global top-tier digital studio website.”
+
+It must feel extremely premium and highly polished.
+It should carry the elegance, cinematic pacing, visual hierarchy, and immersive sophistication associated with Lusion-level studio experiences, while remaining original to BSMC’s identity and business model.
+
+Start by generating:
+- project architecture
+- folder structure
+- design tokens
+- bilingual content schema
+- homepage implementation
+- animation system
+- reusable components
+
+Then continue page by page until the site is fully scaffolded.
