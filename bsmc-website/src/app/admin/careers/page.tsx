@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { cn } from '@/lib/utils'
+import { deleteAdminItem, upsertAdminItem } from '@/lib/adminDataClient'
 
 type Job = {
   id: number
@@ -159,29 +160,43 @@ export default function AdminCareersPage() {
       .then(r => r.json()).then(d => { setJobs(d); setLoading(false) })
   }, [])
 
-  const saveAll = async (updated: Job[]) => {
+  const markSaved = () => {
+    setSavedMsg(true)
+    setTimeout(() => setSavedMsg(false), 2500)
+  }
+
+  const saveItem = async (item: Job) => {
     setSaving(true)
-    await fetch('/api/admin/data?section=careers', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(updated),
-    })
-    setSaving(false); setSavedMsg(true); setTimeout(() => setSavedMsg(false), 2500)
+    try {
+      const saved = await upsertAdminItem('careers', item)
+      setJobs(prev => editId === -1 ? [...prev, saved] : prev.map(j => j.id === saved.id ? saved : j))
+      markSaved()
+    } finally {
+      setSaving(false)
+    }
   }
 
-  const handleSave = (j: Job) => {
-    const updated = editId === -1 ? [...jobs, { ...j, id: Date.now() }] : jobs.map(x => x.id === j.id ? j : x)
-    setJobs(updated); setEditId(null); setAdding(false); saveAll(updated)
+  const handleSave = async (j: Job) => {
+    await saveItem(editId === -1 ? { ...j, id: Date.now() } : j)
+    setEditId(null); setAdding(false)
   }
 
-  const handleDelete = (id: number) => {
+  const handleDelete = async (id: number) => {
     if (!confirm('هل أنت متأكد؟')) return
-    const updated = jobs.filter(j => j.id !== id); setJobs(updated); saveAll(updated)
+    setSaving(true)
+    try {
+      await deleteAdminItem('careers', id)
+      setJobs(prev => prev.filter(j => j.id !== id))
+      markSaved()
+    } finally {
+      setSaving(false)
+    }
   }
 
-  const toggleActive = (id: number) => {
-    const updated = jobs.map(j => j.id === id ? {...j, active: !j.active} : j)
-    setJobs(updated); saveAll(updated)
+  const toggleActive = async (id: number) => {
+    const current = jobs.find(j => j.id === id)
+    if (!current) return
+    await saveItem({ ...current, active: !current.active })
   }
 
   if (loading) return <div className="text-white/30 font-mono text-sm py-20 text-center">جاري التحميل...</div>

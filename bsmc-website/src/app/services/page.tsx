@@ -1,11 +1,11 @@
 import type { Metadata } from 'next'
-import ServicesPage from '@/components/sections/services/ServicesPage'
+import ServicesPageNew from '@/components/sections/services/ServicesPageNew'
 
 export const metadata: Metadata = {
-  title: 'Services | خدماتنا — BSMC',
+  title: 'خدماتنا — BSMC | حلول متكاملة',
   description: 'تسويق، تقنية وفعاليات — حلول متكاملة من BSMC حائل',
 }
 
 export default function Services() {
-  return <ServicesPage />
+  return <ServicesPageNew />
 }

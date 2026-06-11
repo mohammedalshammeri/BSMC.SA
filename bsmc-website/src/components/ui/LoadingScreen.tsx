@@ -1,4 +1,4 @@
-'use client'
+﻿'use client'
 
 /**
  * LoadingScreen — Lusion-style preloader.
@@ -105,8 +105,8 @@ export default function LoadingScreen({ onComplete }: Props) {
         <div ref={topLeftRef} className="flex items-center gap-3 opacity-0">
           {/* Geometric cross mark */}
           <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden>
-            <rect x="8"  y="0"  width="4" height="20" fill="#63A59F" />
-            <rect x="0"  y="8"  width="20" height="4" fill="#63A59F" />
+            <rect x="8"  y="0"  width="4" height="20" fill="var(--bsmc-gold)" />
+            <rect x="0"  y="8"  width="20" height="4" fill="var(--bsmc-gold)" />
           </svg>
           <span className="font-mono text-xs tracking-[0.35em] text-white uppercase">
             BSMC
@@ -136,7 +136,7 @@ export default function LoadingScreen({ onComplete }: Props) {
       <div className="absolute bottom-0 left-0 right-0 h-px bg-white/[0.07]">
         <div
           ref={barFillRef}
-          className="h-full bg-[#63A59F] transition-none"
+          className="h-full bg-[var(--bsmc-gold)] transition-none"
           style={{ width: '0%' }}
         />
       </div>

@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react'
 import { cn } from '@/lib/utils'
+import { syncAdminItems } from '@/lib/adminDataClient'
 
 type KeyResult = {
   id: string
@@ -49,7 +50,7 @@ export default function OKRsPage() {
   useEffect(() => { load() }, [load])
 
   const save = async (list: Objective[]) => {
-    await fetch('/api/admin/data?section=okrs', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(list) })
+    await syncAdminItems('okrs', okrs, list)
   }
 
   const createOkr = async () => {
@@ -211,7 +212,7 @@ export default function OKRsPage() {
       {/* Edit/Delete Menu */}
       {editOkr && (
         <>
-          <div className="fixed inset-0 bg-black/20 z-40" onClick={() => setEditOkr(null)} />
+          <div className="fixed inset-0 bg-white/20 z-40" onClick={() => setEditOkr(null)} />
           <div className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-white border border-slate-200 rounded-2xl w-64 p-4 shadow-xl z-50" dir="rtl">
             <h3 className="text-sm font-bold text-slate-800 mb-3">{editOkr.title}</h3>
             <div className="space-y-2">
@@ -224,7 +225,7 @@ export default function OKRsPage() {
 
       {/* Create OKR Modal */}
       {showCreate && (
-        <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center px-4">
+        <div className="fixed inset-0 bg-white/40 backdrop-blur-sm z-50 flex items-center justify-center px-4">
           <div className="bg-white border border-slate-200 rounded-3xl w-full max-w-md p-6 shadow-xl max-h-[80vh] overflow-y-auto" dir="rtl">
             <div className="flex items-center justify-between mb-5">
               <h2 className="text-lg font-bold text-slate-800">هدف جديد</h2>

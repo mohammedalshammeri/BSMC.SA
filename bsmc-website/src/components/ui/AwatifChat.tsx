@@ -1,4 +1,4 @@
-'use client'
+﻿'use client'
 
 import { useState, useRef, useEffect, useCallback } from 'react'
 import { cn } from '@/lib/utils'
@@ -43,7 +43,7 @@ interface AwatifChatProps {
 
 /* ── Agent Definitions ──────────────────────────────────── */
 const ALL_AGENTS: Agent[] = [
-  { id: 'awatif', name: 'عواطف', title: 'سكرتيرة الاستقبال', color: '#63A59F', colorFrom: '#7ECDC6', colorTo: '#4A8A84', icon: '✨', desc: 'عواطف الشمري — سكرتيرة الاستقبال الذكية' },
+  { id: 'awatif', name: 'عواطف', title: 'سكرتيرة الاستقبال', color: 'var(--bsmc-gold)', colorFrom: '#7ECDC6', colorTo: '#4A8A84', icon: '✨', desc: 'عواطف الشمري — سكرتيرة الاستقبال الذكية' },
   { id: 'noura',  name: 'نورة',  title: 'التسويق', color: '#C06EC3', colorFrom: '#D284D5', colorTo: '#A855A8', icon: '📱', desc: 'متخصصة في التسويق الرقمي والحملات' },
   { id: 'fahd',   name: 'فهد',   title: 'التقنية', color: '#4B8FE2', colorFrom: '#60A5FA', colorTo: '#3B76CC', icon: '💻', desc: 'مسؤول الحلول التقنية والتطوير' },
   { id: 'mona',   name: 'منى',   title: 'الفعاليات', color: '#F59E0B', colorFrom: '#FBBF24', colorTo: '#D97706', icon: '🎉', desc: 'متخصصة في الفعاليات والاحتفالات' },
@@ -195,7 +195,7 @@ function TeamLogo({ size = 36 }: { size?: number }) {
       <circle cx="40" cy="40" r="38" fill="url(#team-g)" />
       <circle cx="40" cy="40" r="34" fill="white" fillOpacity="0.9" />
       {/* 4 connected nodes = 4 agents */}
-      <circle cx="28" cy="28" r="6" fill="#63A59F" /><text x="28" y="31" textAnchor="middle" fontSize="8" fill="white">✨</text>
+      <circle cx="28" cy="28" r="6" fill="var(--bsmc-gold)" /><text x="28" y="31" textAnchor="middle" fontSize="8" fill="white">✨</text>
       <circle cx="52" cy="28" r="6" fill="#C06EC3" /><text x="52" y="31" textAnchor="middle" fontSize="8" fill="white">📱</text>
       <circle cx="28" cy="52" r="6" fill="#4B8FE2" /><text x="28" y="55" textAnchor="middle" fontSize="8" fill="white">💻</text>
       <circle cx="52" cy="52" r="6" fill="#E85D75" /><text x="52" y="55" textAnchor="middle" fontSize="8" fill="white">👩‍💼</text>
@@ -454,7 +454,7 @@ export default function AwatifChat({ mode = 'visitor', className }: AwatifChatPr
   }
 
   return (
-    <div className={cn('fixed z-[9999]', className)} style={{ bottom: 24, left: 24 }}>
+    <div className={cn('fixed z-[9999]', className)} style={{ bottom: 24, right: 24 }}>
       {/* Chat Window */}
       <div className={cn(
         'mb-4 w-[420px] max-w-[calc(100vw-48px)] overflow-hidden flex flex-col transition-all duration-500 ease-out origin-bottom-left',
@@ -470,7 +470,7 @@ export default function AwatifChat({ mode = 'visitor', className }: AwatifChatPr
           <div className="relative px-5 py-4 flex items-center gap-3 overflow-hidden"
             style={{ background: currentAgent
               ? `linear-gradient(135deg, ${currentAgent.colorTo} 0%, ${currentAgent.color} 50%, ${currentAgent.colorFrom} 100%)`
-              : 'linear-gradient(135deg, #4A8A84 0%, #63A59F 50%, #7ECDC6 100%)'
+              : 'linear-gradient(135deg, #4A8A84 0%, var(--bsmc-gold) 50%, #7ECDC6 100%)'
             }}>
             <div className="absolute inset-0 opacity-[0.07]" style={{
               backgroundImage: `radial-gradient(circle at 2px 2px, white 1px, transparent 0)`,
@@ -776,17 +776,17 @@ export default function AwatifChat({ mode = 'visitor', className }: AwatifChatPr
       <div className="relative">
         {!open && (
           <>
-            <div className="absolute inset-0 bg-[#63A59F]/20 rounded-2xl awatif-ping-1" />
-            <div className="absolute inset-0 bg-[#63A59F]/10 rounded-2xl awatif-ping-2" />
+            <div className="absolute inset-0 bg-[var(--bsmc-gold)]/20 rounded-2xl awatif-ping-1" />
+            <div className="absolute inset-0 bg-[var(--bsmc-gold)]/10 rounded-2xl awatif-ping-2" />
           </>
         )}
         <button
           onClick={() => setOpen(!open)}
           className={cn(
-            'relative w-[60px] h-[60px] rounded-2xl flex items-center justify-center transition-all duration-500 active:scale-90',
+            'relative w-12 h-12 md:w-[60px] md:h-[60px] rounded-2xl flex items-center justify-center transition-all duration-500 active:scale-90',
             open
               ? 'bg-slate-700 hover:bg-slate-600 shadow-[0_4px_20px_rgba(0,0,0,0.15)]'
-              : 'bg-gradient-to-br from-[#7ECDC6] via-[#63A59F] to-[#4A8A84] hover:shadow-[0_8px_30px_rgba(99,165,159,0.5)] shadow-[0_4px_25px_rgba(99,165,159,0.4)]'
+              : 'bg-gradient-to-br from-[#7ECDC6] via-[var(--bsmc-gold)] to-[#4A8A84] hover:shadow-[0_8px_30px_rgba(99,165,159,0.5)] shadow-[0_4px_25px_rgba(99,165,159,0.4)]'
           )}
         >
           {open ? (

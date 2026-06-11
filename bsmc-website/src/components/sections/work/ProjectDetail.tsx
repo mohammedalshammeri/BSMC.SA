@@ -1,11 +1,16 @@
-'use client'
+﻿'use client'
 
 import Image from 'next/image'
 import Link from 'next/link'
 import { useLanguage } from '@/context/LanguageContext'
 import { projects, type Project } from '@/content/projects'
 import { cn } from '@/lib/utils'
-import MagneticButton from '@/components/ui/MagneticButton'
+
+const wideContainerStyle = {
+  width: 'min(calc(100% - clamp(2rem, 7vw, 8rem)), 78rem)',
+  marginLeft: 'auto',
+  marginRight: 'auto',
+}
 
 export default function ProjectDetail({ project }: { project: Project }) {
   const { lang, isRTL } = useLanguage()
@@ -27,93 +32,138 @@ export default function ProjectDetail({ project }: { project: Project }) {
           blurDataURL="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
         />
         <div className="absolute inset-0 bg-gradient-to-t from-[#060e0c] via-[#060e0c]/40 to-transparent" />
-        <div className={cn(
-          'absolute bottom-0 p-8 md:p-16',
-          isRTL && 'text-right right-0'
-        )}>
-          <div className={cn('flex gap-3 mb-4 flex-wrap', isRTL && 'justify-end')}>
+        <div
+          className="absolute inset-x-0 bottom-0 pb-10 md:pb-16"
+        >
+          <div style={wideContainerStyle}>
+          <div className="flex gap-3 mb-4 flex-wrap">
             {project.tags.map(tag => (
-              <span key={tag} className="font-mono text-xs text-[#63A59F]">{tag}</span>
+              <span key={tag} className="font-mono text-xs text-[var(--bsmc-modern-teal)]">{tag}</span>
             ))}
           </div>
           <h1 className={cn(
-            'text-white font-bold text-4xl md:text-7xl leading-tight',
+            'text-[var(--bsmc-deep-teal)] font-bold text-4xl md:text-7xl leading-tight',
             isRTL ? 'font-arabic' : ''
           )}>
             {project.title[lang]}
           </h1>
-          <p className="font-mono text-[#b4b4b4] text-sm mt-3">
+          <p className="font-mono text-[var(--bsmc-charcoal)]/70 text-sm mt-3">
             {project.year} — {project.client}
           </p>
+          </div>
         </div>
       </section>
 
       {/* Content */}
-      <div className="max-w-5xl mx-auto px-6 md:px-10 py-20">
+      <div className="mx-auto py-20" style={wideContainerStyle}>
         {/* Overview */}
-        <div className={cn('mb-16 grid md:grid-cols-3 gap-8', isRTL && 'direction-rtl')}>
-          <div className={cn('md:col-span-2', isRTL && 'text-right')}>
-            <p className="font-mono text-xs tracking-[0.3em] text-[#63A59F] uppercase mb-4">
+        <div className="mb-16 grid gap-8 md:grid-cols-3">
+          <div className="md:col-span-2">
+            <p className="font-mono text-xs tracking-[0.3em] text-[var(--bsmc-modern-teal)] uppercase mb-4">
               {isRTL ? 'نظرة عامة' : 'Overview'}
             </p>
-            <p className={cn('text-white text-xl leading-relaxed', isRTL ? 'font-arabic' : '')}>
+            <p className={cn('text-[var(--bsmc-deep-teal)] text-xl leading-relaxed', isRTL ? 'font-arabic' : '')}>
               {project.overview[lang]}
             </p>
           </div>
         </div>
 
         {/* Challenge / Solution */}
-        <div className={cn('grid md:grid-cols-2 gap-px bg-white/5 mb-16', isRTL && 'direction-rtl')}>
-          <div className={cn('bg-[#103D47] p-10', isRTL && 'text-right')}>
-            <p className="font-mono text-xs tracking-widest text-[#63A59F] uppercase mb-4">
+        <div className="grid md:grid-cols-2 gap-px bg-[var(--bsmc-modern-teal)]/10 mb-16">
+          <div className="bg-[var(--bsmc-soft-teal)]/20 p-10">
+            <p className="font-mono text-xs tracking-widest text-[var(--bsmc-modern-teal)] uppercase mb-4">
               {isRTL ? 'التحدي' : 'Challenge'}
             </p>
-            <p className={cn('text-[#b4b4b4] leading-relaxed', isRTL ? 'font-arabic' : '')}>
+            <p className={cn('text-[var(--bsmc-charcoal)]/70 leading-relaxed', isRTL ? 'font-arabic' : '')}>
               {project.challenge[lang]}
             </p>
           </div>
-          <div className={cn('bg-[#103D47] p-10', isRTL && 'text-right')}>
-            <p className="font-mono text-xs tracking-widest text-[#63A59F] uppercase mb-4">
+          <div className="bg-[var(--bsmc-soft-teal)]/20 p-10">
+            <p className="font-mono text-xs tracking-widest text-[var(--bsmc-modern-teal)] uppercase mb-4">
               {isRTL ? 'الحل' : 'Solution'}
             </p>
-            <p className={cn('text-[#b4b4b4] leading-relaxed', isRTL ? 'font-arabic' : '')}>
+            <p className={cn('text-[var(--bsmc-charcoal)]/70 leading-relaxed', isRTL ? 'font-arabic' : '')}>
               {project.solution[lang]}
             </p>
           </div>
         </div>
 
         {/* Results */}
-        <div className={cn('border border-[#63A59F]/30 p-10 mb-20', isRTL && 'text-right')}>
-          <p className="font-mono text-xs tracking-[0.3em] text-[#63A59F] uppercase mb-4">
+        <div className="border border-[var(--bsmc-gold)]/30 p-10 mb-20">
+          <p className="font-mono text-xs tracking-[0.3em] text-[var(--bsmc-modern-teal)] uppercase mb-4">
             {isRTL ? 'النتائج' : 'Results'}
           </p>
-          <p className={cn('text-white text-xl leading-relaxed', isRTL ? 'font-arabic' : '')}>
+          <p className={cn('text-[var(--bsmc-deep-teal)] text-xl leading-relaxed', isRTL ? 'font-arabic' : '')}>
             {project.results[lang]}
           </p>
         </div>
+
+        {project.gallery.length > 0 && (
+          <section className="mb-20">
+            <div className="mb-10 flex flex-col gap-3 text-center">
+              <p className="font-mono text-xs tracking-[0.3em] text-[var(--bsmc-modern-teal)] uppercase">
+                {isRTL ? 'معرض المشروع' : 'Project Gallery'}
+              </p>
+              <h2 className={cn(
+                'text-[var(--bsmc-deep-teal)] font-black leading-tight text-3xl md:text-5xl',
+                isRTL ? 'font-arabic' : 'tracking-[-0.03em]'
+              )}>
+                {isRTL ? 'ملف الهوية البصرية' : 'Brand Identity Pages'}
+              </h2>
+            </div>
+
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:gap-8">
+              {project.gallery.map((image, index) => (
+                <a
+                  key={image}
+                  href={image}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group block overflow-hidden rounded-2xl border border-[var(--bsmc-soft-teal)]/70 bg-white shadow-[0_24px_80px_-36px_rgba(13,58,71,0.25)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_32px_100px_-36px_rgba(13,58,71,0.34)]"
+                >
+                  <div className="relative aspect-[16/10] w-full bg-[#F7FAFA]">
+                    <Image
+                      src={image}
+                      alt={`${project.title[lang]} ${index + 1}`}
+                      fill
+                      sizes="(max-width: 768px) 100vw, 50vw"
+                      className="object-contain p-3 transition-transform duration-500 group-hover:scale-[1.02]"
+                    />
+                  </div>
+                  <div className="flex items-center justify-between px-5 py-4">
+                    <span className={cn('text-sm font-bold text-[var(--bsmc-deep-teal)]', isRTL && 'font-arabic')}>
+                      {isRTL ? `صفحة ${index + 1}` : `Page ${index + 1}`}
+                    </span>
+                    <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--bsmc-charcoal)]/55">
+                      PNG
+                    </span>
+                  </div>
+                </a>
+              ))}
+            </div>
+          </section>
+        )}
       </div>
 
       {/* Next project */}
-      <div className="border-t border-white/5">
+      <div className="border-t border-[var(--bsmc-soft-teal)]">
         <Link
           href={`/work/${nextProject.slug}`}
-          className="group flex items-center justify-between px-8 md:px-16 py-12 hover:bg-white/5 transition-colors duration-300"
+          className="group block py-12 hover:bg-[var(--bsmc-modern-teal)]/10 transition-colors duration-300"
         >
-          <div className={cn(isRTL && 'text-right order-2')}>
-            <p className="font-mono text-xs text-[#b4b4b4] tracking-widest uppercase mb-2">
-              {isRTL ? 'المشروع التالي' : 'Next Project'}
-            </p>
-            <p className={cn('text-white font-bold text-2xl md:text-4xl', isRTL ? 'font-arabic' : '')}>
-              {nextProject.title[lang]}
-            </p>
+          <div className="flex items-center justify-between" style={wideContainerStyle}>
+            <div>
+              <p className="font-mono text-xs text-[var(--bsmc-charcoal)]/70 tracking-widest uppercase mb-2">
+                {isRTL ? 'المشروع التالي' : 'Next Project'}
+              </p>
+              <p className={cn('text-[var(--bsmc-deep-teal)] font-bold text-2xl md:text-4xl', isRTL ? 'font-arabic' : '')}>
+                {nextProject.title[lang]}
+              </p>
+            </div>
+            <span className="text-[var(--bsmc-modern-teal)] text-4xl transition-transform duration-300 group-hover:translate-x-4 rtl:group-hover:-translate-x-4 rtl:rotate-180">
+              →
+            </span>
           </div>
-          <span className={cn(
-            'text-[#63A59F] text-4xl transition-transform duration-300',
-            'group-hover:translate-x-4',
-            isRTL ? 'group-hover:-translate-x-4 rotate-180 order-1' : ''
-          )}>
-            →
-          </span>
         </Link>
       </div>
     </>

@@ -67,7 +67,7 @@ function DocCard({ title, number, date, extra, badge, total, items, discount, ta
   return (
     <button
       onClick={onClick}
-      className="w-full text-right bg-[#181824] border border-white/[0.08] hover:border-[#63A59F]/40 rounded-2xl p-5 transition-all group"
+      className="w-full text-right bg-[#181824] border border-white/[0.08] hover:border-[var(--bsmc-gold)]/40 rounded-2xl p-5 transition-all group"
     >
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
@@ -78,7 +78,7 @@ function DocCard({ title, number, date, extra, badge, total, items, discount, ta
           <p className="text-white/40 text-xs mt-0.5">{title} — {date}{extra ? ` · ${extra}` : ''}</p>
         </div>
         <div className="shrink-0 text-left">
-          <p className="text-[#63A59F] font-bold text-lg">{SAR(total)}</p>
+          <p className="text-[var(--bsmc-gold)] font-bold text-lg">{SAR(total)}</p>
           <p className="text-white/25 text-xs">{items.length} بند</p>
         </div>
       </div>
@@ -102,7 +102,7 @@ function DocModal({
   const taxAmt = afterDisc * tax / 100
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4 bg-black/60 backdrop-blur-sm" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4 bg-white/60 backdrop-blur-sm" onClick={onClose}>
       <div className="w-full max-w-2xl bg-[#181824] border border-white/[0.12] rounded-2xl overflow-hidden max-h-[90vh] flex flex-col"
         onClick={e => e.stopPropagation()}>
         {/* Header */}
@@ -182,7 +182,7 @@ function DocModal({
             )}
             <div className="flex justify-between border-t border-white/[0.08] pt-2 mt-2">
               <span className="text-white font-bold">الإجمالي النهائي</span>
-              <span className="text-[#63A59F] font-bold text-lg font-mono">{SAR(total)}</span>
+              <span className="text-[var(--bsmc-gold)] font-bold text-lg font-mono">{SAR(total)}</span>
             </div>
           </div>
 
@@ -273,7 +273,7 @@ export default function ClientPortalPage() {
   if (loading) return (
     <div dir="rtl" className="flex items-center justify-center py-32 text-white/30">
       <div className="text-center space-y-3">
-        <div className="w-10 h-10 border-2 border-[#63A59F] border-t-transparent rounded-full animate-spin mx-auto" />
+        <div className="w-10 h-10 border-2 border-[var(--bsmc-gold)] border-t-transparent rounded-full animate-spin mx-auto" />
         <p className="text-sm">جار تحميل ملفك...</p>
       </div>
     </div>
@@ -283,7 +283,7 @@ export default function ClientPortalPage() {
     <div dir="rtl" className="flex flex-col items-center justify-center py-32 text-center gap-4">
       <div className="w-14 h-14 rounded-2xl bg-red-500/10 border border-red-500/20 flex items-center justify-center text-2xl">🔒</div>
       <p className="text-white/50 text-sm max-w-xs">{error}</p>
-      <Link href="/client" className="px-4 py-2 bg-[#63A59F]/20 border border-[#63A59F]/30 rounded-xl text-[#63A59F] text-sm hover:bg-[#63A59F]/30 transition-colors">
+      <Link href="/client" className="px-4 py-2 bg-[var(--bsmc-gold)]/20 border border-[var(--bsmc-gold)]/30 rounded-xl text-[var(--bsmc-gold)] text-sm hover:bg-[var(--bsmc-gold)]/30 transition-colors">
         العودة لصفحة الدخول
       </Link>
     </div>
@@ -338,7 +338,7 @@ export default function ClientPortalPage() {
   return (
     <div dir="rtl" className="space-y-6">
       {/* Greeting */}
-      <div className="bg-gradient-to-l from-[#63A59F]/10 to-transparent border border-[#63A59F]/15 rounded-2xl p-5">
+      <div className="bg-gradient-to-l from-[var(--bsmc-gold)]/10 to-transparent border border-[var(--bsmc-gold)]/15 rounded-2xl p-5">
         <p className="text-white/40 text-sm">مرحباً،</p>
         <h1 className="text-white font-bold text-xl mt-0.5">{client.name}</h1>
         {client.company && <p className="text-white/50 text-sm mt-0.5">{client.company} · {client.city}</p>}
@@ -367,10 +367,10 @@ export default function ClientPortalPage() {
           { id: 'contracts', label: 'العقود',         count: contracts.length },
         ] as const).map(t => (
           <button key={t.id} onClick={() => setTab(t.id)}
-            className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm transition-all ${tab === t.id ? 'bg-[#63A59F] text-black font-bold' : 'text-white/40 hover:text-white'}`}>
+            className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm transition-all ${tab === t.id ? 'bg-[var(--bsmc-gold)] text-black font-bold' : 'text-white/40 hover:text-white'}`}>
             {t.label}
             {t.count > 0 && (
-              <span className={`text-xs rounded-full w-5 h-5 flex items-center justify-center font-bold ${tab === t.id ? 'bg-black/20' : 'bg-white/10'}`}>
+              <span className={`text-xs rounded-full w-5 h-5 flex items-center justify-center font-bold ${tab === t.id ? 'bg-white/20' : 'bg-white/10'}`}>
                 {t.count}
               </span>
             )}
@@ -458,12 +458,12 @@ export default function ClientPortalPage() {
 
       {/* Accept confirmation modal */}
       {acceptTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm" onClick={() => !accepting && setAcceptTarget(null)}>
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-white/70 backdrop-blur-sm" onClick={() => !accepting && setAcceptTarget(null)}>
           <div className="w-full max-w-sm bg-[#181824] border border-white/[0.12] rounded-2xl p-6 text-center" onClick={e => e.stopPropagation()}>
             <div className="w-12 h-12 mx-auto mb-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-2xl">✅</div>
             <h3 className="text-white font-bold text-lg mb-2">تأكيد القبول</h3>
             <p className="text-white/50 text-sm mb-1">هل أنت متأكد من قبول</p>
-            <p className="text-[#63A59F] font-bold mb-1">{acceptTarget.label}</p>
+            <p className="text-[var(--bsmc-gold)] font-bold mb-1">{acceptTarget.label}</p>
             <p className="text-white/70 font-mono text-sm mb-6">{acceptTarget.number}</p>
             <p className="text-white/30 text-xs mb-6">بالضغط على "تأكيد القبول" توافق على شروط وأحكام هذه الوثيقة</p>
             <div className="flex gap-3">

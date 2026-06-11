@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react'
 import { cn } from '@/lib/utils'
+import { syncAdminItems } from '@/lib/adminDataClient'
 
 /* ── Types ─────────────────────────────────────────────── */
 type Post = {
@@ -83,9 +84,7 @@ export default function CalendarPage() {
   useEffect(() => { load() }, [load])
 
   const persist = async (list: Post[]) => {
-    await fetch('/api/admin/data?section=mkt_calendar', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(list),
-    })
+    await syncAdminItems('mkt_calendar', posts, list)
   }
 
   const f = (k: string, v: string) => setForm(p => ({ ...p, [k]: v }))
@@ -321,7 +320,7 @@ export default function CalendarPage() {
 
       {/* Modal */}
       {showModal && (
-        <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-start justify-center px-4 overflow-y-auto py-8">
+        <div className="fixed inset-0 bg-white/70 backdrop-blur-sm z-50 flex items-start justify-center px-4 overflow-y-auto py-8">
           <div className="bg-[#181824] border border-white/[0.12] rounded-2xl w-full max-w-lg shadow-2xl" dir="rtl">
             <div className="flex items-center justify-between p-6 border-b border-white/[0.06]">
               <h2 className="text-white font-bold">{editItem ? 'تعديل المنشور' : 'منشور جديد'}</h2>

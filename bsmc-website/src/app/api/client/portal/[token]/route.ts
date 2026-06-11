@@ -1,15 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { readFileSync } from 'fs'
-import { join } from 'path'
-
-const DATA = join(process.cwd(), 'public', 'data')
-
-function readJSON<T>(file: string): T[] {
-  try {
-    const raw = readFileSync(join(DATA, file), 'utf-8').trim()
-    return raw ? JSON.parse(raw) : []
-  } catch { return [] }
-}
+import { getData } from '@/lib/db'
 
 type Client = {
   id: string; name: string; company: string; phone: string; email: string
@@ -59,15 +49,20 @@ export async function GET(
     return NextResponse.json({ error: 'رمز غير صالح' }, { status: 400 })
   }
 
-  const clients = readJSON<Client>('crm_clients.json')
+  const clients = await getData('crm_clients') as Client[]
   const client  = clients.find(c => c.portalToken === token)
   if (!client) {
     return NextResponse.json({ error: 'رمز الوصول غير صحيح أو منتهي الصلاحية' }, { status: 404 })
   }
 
-  const invoices  = matchDoc(readJSON<Invoice>('finance_invoices.json'), client)
-  const quotes    = matchDoc(readJSON<Quote>('finance_quotes.json'), client)
-  const contracts = matchDoc(readJSON<Contract>('finance_contracts.json'), client)
+  const [allInvoices, allQuotes, allContracts] = await Promise.all([
+    getData('finance_invoices'),
+    getData('finance_quotes'),
+    getData('finance_contracts'),
+  ]) as [Invoice[], Quote[], Contract[]]
+  const invoices  = matchDoc(allInvoices, client)
+  const quotes    = matchDoc(allQuotes, client)
+  const contracts = matchDoc(allContracts, client)
 
   // Enrich each with a computed total, strip admin-only notes
   const sanitizeInvoice = (inv: Invoice) => ({

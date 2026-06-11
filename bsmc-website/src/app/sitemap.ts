@@ -16,7 +16,7 @@ const staticPages: MetadataRoute.Sitemap = [
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Dynamic work/portfolio pages
-  let workPages: MetadataRoute.Sitemap = []
+  const workPages: MetadataRoute.Sitemap = []
   let blogPages: MetadataRoute.Sitemap = []
 
   try {

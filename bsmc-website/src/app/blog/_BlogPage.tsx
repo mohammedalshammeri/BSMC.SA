@@ -1,10 +1,11 @@
-'use client'
+﻿'use client'
 
 import { useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useLanguage } from '@/context/LanguageContext'
 import { cn } from '@/lib/utils'
+import { Center } from '@react-three/drei'
 
 /* ════════════════════════════════════════════════════════════════════════
  *  📝 أضف مقالاتك هنا — Add your blog posts here
@@ -39,21 +40,6 @@ const BLOG_POSTS = [
     author: { ar: 'فريق BSMC للتسويق', en: 'BSMC Marketing Team' },
     date:   '2025-02-10',
     readTime: { ar: '5 دقائق', en: '5 min read' },
-    featured: false,
-  },
-  {
-    id: 3,
-    slug:        'event-management-secrets',
-    category:    { ar: 'فعاليات',         en: 'Events' },
-    title:       { ar: '10 أسرار خلف تنظيم فعالية ناجحة بـ 100%', en: '10 Secrets Behind a 100% Successful Event' },
-    excerpt:     {
-      ar: 'من تجربتنا في تنظيم مئات الفعاليات، هناك 10 أشياء لا تتفاوض عليها إذا كنت تريد أن تكون فعاليتك مثالية.',
-      en: 'From our experience organizing hundreds of events, there are 10 non-negotiable things you need for a perfect event.',
-    },
-    cover:  '/images/blog/event-management.jpg',
-    author: { ar: 'فريق BSMC للفعاليات', en: 'BSMC Events Team' },
-    date:   '2025-03-05',
-    readTime: { ar: '8 دقائق', en: '8 min read' },
     featured: false,
   },
   {
@@ -92,7 +78,6 @@ const CATEGORIES = [
   { key: 'all',        label: { ar: 'الكل', en: 'All' } },
   { key: 'تقنية',      label: { ar: 'تقنية', en: 'Technology' } },
   { key: 'تسويق',      label: { ar: 'تسويق', en: 'Marketing' } },
-  { key: 'فعاليات',    label: { ar: 'فعاليات', en: 'Events' } },
 ]
 
 function formatDate(dateStr: string, isRTL: boolean) {
@@ -104,7 +89,7 @@ function formatDate(dateStr: string, isRTL: boolean) {
 function PostCard({ post, isRTL, featured = false }: { post: (typeof BLOG_POSTS)[0]; isRTL: boolean; featured?: boolean }) {
   return (
     <Link href={`/blog/${post.slug}`} className={cn('group block', featured ? 'md:col-span-2' : '')}>
-      <article className="h-full flex flex-col border border-white/8 rounded-3xl overflow-hidden hover:border-[#63A59F]/30 transition-all duration-500 bg-white/[0.02] hover:bg-white/[0.04]">
+      <article className="bsmc-dark-card h-full flex flex-col overflow-hidden hover:border-[var(--bsmc-gold)]/35 transition-all duration-500 hover:-translate-y-1">
         {/* Cover */}
         <div className={cn('relative overflow-hidden bg-white/[0.04]', featured ? 'aspect-[21/9]' : 'aspect-[16/9]')}>
           <Image
@@ -115,30 +100,29 @@ function PostCard({ post, isRTL, featured = false }: { post: (typeof BLOG_POSTS)
             sizes={featured ? '(max-width:768px) 100vw, 80vw' : '(max-width:768px) 100vw, 40vw'}
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
-          <span className="absolute top-5 left-5 font-mono text-xs text-[#63A59F] bg-black/60 backdrop-blur-sm px-3 py-1.5 rounded-full border border-[#63A59F]/25">
+          <span className="absolute top-5 start-5 font-mono text-[10px] tracking-[0.2em] uppercase text-[var(--bsmc-gold)] bg-black/55 backdrop-blur-md px-3 py-1.5 rounded-full border border-[var(--bsmc-gold)]/30">
             {post.category[isRTL ? 'ar' : 'en']}
           </span>
           {featured && (
-            <span className="absolute top-5 right-5 font-mono text-xs text-black bg-[#63A59F] px-3 py-1.5 rounded-full">
+            <span className="absolute top-5 end-5 font-mono text-[10px] tracking-[0.2em] uppercase text-[var(--bsmc-ink)] bg-[var(--bsmc-gold)] px-3 py-1.5 rounded-full">
               {isRTL ? 'مميز' : 'Featured'}
             </span>
           )}
         </div>
 
         {/* Content */}
-        <div className={cn('flex flex-col flex-1 p-8', isRTL && 'text-right')}>
-          <div className={cn('flex items-center gap-3 mb-5 text-white/25 font-mono text-xs', isRTL && 'flex-row-reverse')}>
+        <div className="flex flex-col flex-1 p-8">
+          <div className="flex items-center gap-3 mb-5 text-white/55 font-mono text-xs">
             <span>{formatDate(post.date, isRTL)}</span>
             <span>·</span>
             <span>{post.readTime[isRTL ? 'ar' : 'en']}</span>
           </div>
-          <h3 className={cn('font-black text-white mb-4 leading-tight group-hover:text-[#63A59F] transition-colors duration-300', featured ? 'text-2xl md:text-3xl' : 'text-xl md:text-2xl')}>
+          <h3 className={cn('font-black text-white mb-4 leading-tight group-hover:text-[var(--bsmc-gold)] transition-colors duration-300', featured ? 'text-3xl md:text-4xl' : 'text-xl md:text-2xl')}>
             {post.title[isRTL ? 'ar' : 'en']}
           </h3>
-          <p className="text-white/35 text-sm leading-relaxed flex-1 mb-6">{post.excerpt[isRTL ? 'ar' : 'en']}</p>
-          <div className={cn('flex items-center gap-2 text-white/25 font-mono text-xs mt-auto', isRTL && 'flex-row-reverse')}>
-            <div className="w-6 h-6 rounded-full bg-[#63A59F]/20 border border-[#63A59F]/20 flex items-center justify-center text-[#63A59F] text-[10px] font-bold">B</div>
-            <span>{post.author[isRTL ? 'ar' : 'en']}</span>
+          <p className="text-white/70 text-base leading-relaxed flex-1 mb-6">{post.excerpt[isRTL ? 'ar' : 'en']}</p>
+          <div className="flex items-center gap-3 text-white/55 font-mono text-xs mt-auto pt-4 border-t border-white/10">
+            <span className="tracking-widest uppercase">{post.author[isRTL ? 'ar' : 'en']}</span>
           </div>
         </div>
       </article>
@@ -160,40 +144,47 @@ export default function BlogPage() {
   const rest = filtered.filter((p) => !p.featured || activeCategory !== 'all')
 
   return (
-    <main className="min-h-screen bg-[#060608] text-white">
+    <main
+    className="min-h-screen bsmc-dark-bg text-white">
       {/* ── Hero ── */}
-      <section className="py-40 px-6 md:px-12 relative overflow-hidden border-b border-white/5">
-        <div className="absolute top-0 right-0 w-[800px] h-[500px] bg-[#63A59F]/4 rounded-full blur-[200px] pointer-events-none" />
-        <div className="max-w-5xl mx-auto relative z-10">
-          <div className={cn(isRTL && 'text-right')}>
-            <Link href="/" className="font-mono text-xs text-[#63A59F]/60 uppercase tracking-widest hover:text-[#63A59F] transition-colors mb-8 inline-block">
-              {isRTL ? '← الرئيسية' : '← Home'}
-            </Link>
-            <p className="font-mono text-xs text-[#63A59F] uppercase tracking-[0.5em] mb-8 block">BSMC // {isRTL ? 'المدونة' : 'Blog'}</p>
-            <h1 className="text-[clamp(4rem,12vw,10rem)] font-black leading-[0.9] tracking-tighter mb-10"
-                style={{ color: 'transparent', backgroundImage: 'linear-gradient(180deg,#fff 40%,rgba(255,255,255,0.1))', WebkitBackgroundClip: 'text', backgroundClip: 'text' }}>
-              {isRTL ? 'المدونة' : 'Blog'}
-            </h1>
-            <p className="text-xl md:text-2xl text-white/30 font-light max-w-2xl leading-relaxed">
-              {isRTL
-                ? 'رؤى وأفكار من فريق BSMC — تقنية، تسويق، وفعاليات. محتوى عملي لأصحاب الأعمال والمهنيين.'
-                : 'Insights from the BSMC team — technology, marketing & events. Practical content for business owners and professionals.'}
-            </p>
-          </div>
+      <section 
+      style={{display: 'flex', justifyContent: 'center', alignItems: 'center'}}
+      className="bsmc-hero-shell pt-52 md:pt-60 pb-28 px-8 sm:px-12 md:px-20 lg:px-24 xl:px-32 relative overflow-hidden">
+        <div
+        className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[500px] bg-[var(--bsmc-gold)]/[0.05] rounded-full blur-[200px] pointer-events-none" />
+        <div
+        style={{marginBottom:'500px' , marginTop:'500px'}}
+         className="max-w-5xl mx-auto relative z-10 flex flex-col items-center text-center">
+          <Link href="/" className="font-mono text-xs text-[var(--bsmc-gold)]/70 uppercase tracking-widest hover:text-[var(--bsmc-gold)] transition-colors mb-8 inline-block">
+            {isRTL ? '← الرئيسية' : '← Home'}
+          </Link>
+          <p className="font-mono text-xs text-[var(--bsmc-gold)] uppercase tracking-[0.5em] mb-8">BSMC // {isRTL ? 'المدونة' : 'Blog'}</p>
+          <h1 className="text-[clamp(3.5rem,11vw,9rem)] font-black leading-[1.1] tracking-tight mb-10 pb-2 text-center"
+              style={{ color: 'transparent', backgroundImage: 'linear-gradient(180deg,#fff 45%,rgba(255,255,255,0.25))', WebkitBackgroundClip: 'text', backgroundClip: 'text' }}>
+            {isRTL ? 'المدونة' : 'Blog'}
+          </h1>
+          <p className="text-xl md:text-2xl text-white/65 font-light max-w-2xl leading-relaxed">
+            {isRTL
+              ? 'رؤى وأفكار من فريق BSMC — تقنية، تسويق، وفعاليات. محتوى عملي لأصحاب الأعمال والمهنيين.'
+              : 'Insights from the BSMC team — technology, marketing & events. Practical content for business owners and professionals.'}
+          </p>
         </div>
       </section>
 
       {/* ── Filter ── */}
-      <section className="py-10 px-6 md:px-12 border-b border-white/5">
+      <section
+      style={{display: 'flex', justifyContent: 'center', alignItems: 'center', marginBottom:'0px' , marginTop:'0px'}}
+       className="py-10 px-8 sm:px-12 md:px-20 lg:px-24 xl:px-32 border-b border-white/5">
         <div className="max-w-5xl mx-auto">
-          <div className={cn('flex flex-wrap gap-2', isRTL && 'flex-row-reverse')}>
+          <div 
+          className="flex flex-wrap justify-center gap-2">
             {CATEGORIES.map((cat) => (
               <button
                 key={cat.key}
                 onClick={() => setActiveCategory(cat.key)}
                 className={cn('px-6 py-2.5 rounded-full font-mono text-xs uppercase tracking-widest transition-all duration-300 border',
                   activeCategory === cat.key
-                    ? 'bg-[#63A59F] text-black border-[#63A59F]'
+                    ? 'bg-[var(--bsmc-gold)] text-[var(--bsmc-ink)] border-[var(--bsmc-gold)] shadow-[0_14px_30px_rgba(216,184,102,0.22)]'
                     : 'border-white/10 text-white/40 hover:text-white hover:border-white/30')}
               >
                 {cat.label[isRTL ? 'ar' : 'en']}
@@ -204,17 +195,23 @@ export default function BlogPage() {
       </section>
 
       {/* ── Posts Grid ── */}
-      <section className="py-20 px-6 md:px-12">
-        <div className="max-w-5xl mx-auto">
+      <section style={{display: 'flex', justifyContent: 'center', alignItems: 'center', marginBottom:'200px' , marginTop:'200px'}}
+       className="py-20 px-8 sm:px-12 md:px-20 lg:px-24 xl:px-32">
+        <div 
+        
+        className="max-w-5xl mx-auto">
           {/* Featured (show only on "all" tab) */}
           {activeCategory === 'all' && featured && (
-            <div className="mb-12">
+            <div
+            style={{marginBottom:'100px' , marginTop:'100px'}}
+             className="mb-12">
               <PostCard post={featured} isRTL={isRTL} featured />
             </div>
           )}
 
           {/* Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-6">
+          <div 
+          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-6">
             {rest.map((post) => (
               <PostCard key={post.id} post={post} isRTL={isRTL} />
             ))}
@@ -229,9 +226,13 @@ export default function BlogPage() {
       </section>
 
       {/* ── Newsletter ── */}
-      <section className="py-24 px-6 md:px-12 border-t border-white/5">
-        <div className="max-w-2xl mx-auto text-center">
-          <p className="font-mono text-xs text-[#63A59F] uppercase tracking-widest mb-6">{isRTL ? 'اشترك في النشرة' : 'Newsletter'}</p>
+      <section 
+      style={{display: 'flex', justifyContent: 'center', alignItems: 'center'}} 
+      className="py-24 px-8 sm:px-12 md:px-20 lg:px-24 xl:px-32 border-t border-white/5">
+        <div 
+        style={{marginBottom:'100px' , marginTop:'100px'}} 
+        className="max-w-2xl mx-auto text-center">
+          <p className="font-mono text-xs text-[var(--bsmc-gold)] uppercase tracking-widest mb-6">{isRTL ? 'اشترك في النشرة' : 'Newsletter'}</p>
           <h2 className="text-3xl md:text-4xl font-black text-white mb-4">
             {isRTL ? 'كن أول من يقرأ مقالاتنا' : 'Be the First to Read Our Articles'}
           </h2>
@@ -249,10 +250,10 @@ export default function BlogPage() {
               type="email"
               required
               placeholder={isRTL ? 'بريدك الإلكتروني' : 'Your email address'}
-              className="flex-1 bg-white/[0.04] border border-white/10 rounded-xl px-5 py-4 text-white placeholder-white/25 focus:outline-none focus:border-[#63A59F]/50 transition-colors"
+              className="flex-1 bg-white/[0.04] border border-white/10 rounded-xl px-5 py-4 text-white placeholder-white/25 focus:outline-none focus:border-[var(--bsmc-gold)]/50 transition-colors"
               dir="ltr"
             />
-            <button type="submit" className="px-8 py-4 bg-[#63A59F] text-black font-bold rounded-xl hover:bg-white transition-colors font-mono text-sm uppercase tracking-widest whitespace-nowrap">
+            <button type="submit" className="btn-primary px-8 py-4 font-mono text-sm uppercase tracking-widest whitespace-nowrap">
               {isRTL ? 'اشترك' : 'Subscribe'}
             </button>
           </form>

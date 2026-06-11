@@ -2,7 +2,7 @@
 const ar = {
   meta: {
     siteName: 'BSMC',
-    fullName: 'شركة حلول الأعمال للتسويق',
+    fullName: 'BSMC — حلول الأعمال',
     siteDescription: 'تسويق، تقنية وفعاليات — المملكة العربية السعودية',
     city: 'حائل، المملكة العربية السعودية',
     email: 'info@bsmc.sa',
@@ -216,8 +216,8 @@ const ar = {
     tagline: 'تسويق. تقنية. فعاليات.',
     location: 'حائل، المملكة العربية السعودية',
     email: 'info@bsmc.sa',
-    copyright: '©٢٠٢٦ BSMC — شركة حلول الأعمال للتسويق',
-    legal: 'شركة حلول الأعمال للتسويق ذ.م.م',
+    copyright: '©٢٠٢٦ BSMC — حلول الأعمال',
+    legal: 'BSMC — حلول الأعمال ذ.م.م',
     links: [
       { label: 'من نحن',    href: '/about'    },
       { label: 'خدماتنا',  href: '/services' },

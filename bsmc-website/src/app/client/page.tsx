@@ -1,4 +1,4 @@
-'use client'
+﻿'use client'
 
 import { useState, FormEvent } from 'react'
 import { useRouter } from 'next/navigation'
@@ -33,8 +33,8 @@ export default function ClientPortalEntryPage() {
   return (
     <div dir="rtl" className="flex flex-col items-center justify-center min-h-[60vh] py-16">
       {/* Icon */}
-      <div className="w-16 h-16 rounded-2xl bg-[#63A59F]/10 border border-[#63A59F]/20 flex items-center justify-center mb-6">
-        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#63A59F" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round">
+      <div className="w-16 h-16 rounded-2xl bg-[var(--bsmc-gold)]/10 border border-[var(--bsmc-gold)]/20 flex items-center justify-center mb-6">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--bsmc-gold)" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round">
           <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
           <path d="M7 11V7a5 5 0 0110 0v4" />
         </svg>
@@ -54,7 +54,7 @@ export default function ClientPortalEntryPage() {
             onChange={e => setToken(e.target.value)}
             placeholder="الصق رمز الوصول هنا..."
             autoFocus
-            className="w-full bg-[#181824] border border-white/[0.12] rounded-xl px-4 py-3 text-white placeholder-white/20 text-sm focus:outline-none focus:border-[#63A59F]/60 transition-colors font-mono"
+            className="w-full bg-[#181824] border border-white/[0.12] rounded-xl px-4 py-3 text-white placeholder-white/20 text-sm focus:outline-none focus:border-[var(--bsmc-gold)]/60 transition-colors font-mono"
           />
         </div>
         {error && (
@@ -66,7 +66,7 @@ export default function ClientPortalEntryPage() {
         <button
           type="submit"
           disabled={loading || !token.trim()}
-          className="w-full bg-[#63A59F] hover:bg-[#52948e] disabled:opacity-40 text-black font-bold py-3 rounded-xl transition-colors text-sm"
+          className="w-full bg-[var(--bsmc-gold)] hover:bg-[#52948e] disabled:opacity-40 text-black font-bold py-3 rounded-xl transition-colors text-sm"
         >
           {loading ? 'جار التحقق...' : 'عرض ملفي'}
         </button>

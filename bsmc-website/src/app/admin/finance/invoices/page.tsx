@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react'
 import { cn } from '@/lib/utils'
+import { deleteAdminItem, upsertAdminItem } from '@/lib/adminDataClient'
 
 type LineItem = { description: string; quantity: number; unitPrice: number }
 type PaymentEntry = { id: string; amount: number; method: string; date: string; ref?: string }
@@ -166,17 +167,15 @@ export default function InvoicesPage() {
     const allPayments = [...(payInvoice.payments ?? []), newPayment]
     const totalPaid = allPayments.reduce((s, p) => s + p.amount, 0)
     const fullyPaid = totalPaid >= total
-    const updated = invoices.map(inv =>
-      inv.id === payInvoice.id
-        ? {
-            ...inv,
-            payments: allPayments,
-            status: fullyPaid ? ('paid' as const) : inv.status,
-            ...(fullyPaid ? { paidAt: payForm.paidAt, paymentMethod: payForm.paymentMethod, paymentRef: payForm.reference || undefined } : {}),
-          }
-        : inv
-    )
-    await save(updated); setInvoices(updated); setShowPayModal(false); setPayingSaving(false)
+    const updatedInvoice: Invoice = {
+      ...payInvoice,
+      payments: allPayments,
+      status: fullyPaid ? 'paid' : payInvoice.status,
+      ...(fullyPaid ? { paidAt: payForm.paidAt, paymentMethod: payForm.paymentMethod, paymentRef: payForm.reference || undefined } : {}),
+    }
+    const saved = await upsertAdminItem('finance_invoices', updatedInvoice)
+    setInvoices(prev => prev.map(inv => inv.id === saved.id ? saved : inv))
+    setShowPayModal(false); setPayingSaving(false)
   }
 
   const copyPortalLink = async (inv: Invoice) => {
@@ -208,13 +207,6 @@ export default function InvoicesPage() {
 
   useEffect(() => { load() }, [load])
 
-  const save = async (list: Invoice[]) => {
-    await fetch('/api/admin/data?section=finance_invoices', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(list),
-    })
-  }
-
   const openAdd = () => { setForm(emptyForm()); setEditInvoice(null); setShowModal(true) }
   const openEdit = (inv: Invoice) => {
     setForm({ clientName: inv.clientName, clientPhone: inv.clientPhone, clientEmail: inv.clientEmail, date: inv.date, dueDate: inv.dueDate, items: [...inv.items], discount: inv.discount, tax: inv.tax, status: inv.status, notes: inv.notes, relatedQuote: inv.relatedQuote, attachments: [...(inv.attachments ?? [])] })
@@ -223,19 +215,22 @@ export default function InvoicesPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault(); setSaving(true)
-    let updated: Invoice[]
-    if (editInvoice) {
-      updated = invoices.map(inv => inv.id === editInvoice.id ? { ...inv, ...form } : inv)
-    } else {
-      updated = [...invoices, { ...form, id: Date.now().toString(), number: genNumber(invoices), createdAt: new Date().toISOString() }]
+    try {
+      const item: Invoice = editInvoice
+        ? { ...editInvoice, ...form }
+        : { ...form, id: Date.now().toString(), number: genNumber(invoices), createdAt: new Date().toISOString() }
+      const saved = await upsertAdminItem('finance_invoices', item)
+      setInvoices(prev => editInvoice ? prev.map(inv => inv.id === saved.id ? saved : inv) : [...prev, saved])
+      setShowModal(false)
+    } finally {
+      setSaving(false)
     }
-    await save(updated); setInvoices(updated); setSaving(false); setShowModal(false)
   }
 
   const deleteInvoice = async (id: string) => {
     if (!confirm('حذف هذه الفاتورة؟')) return
-    const updated = invoices.filter(inv => inv.id !== id)
-    await save(updated); setInvoices(updated)
+    await deleteAdminItem('finance_invoices', id)
+    setInvoices(prev => prev.filter(inv => inv.id !== id))
   }
 
   const setItem = (idx: number, field: keyof LineItem, val: string | number) =>
@@ -427,7 +422,7 @@ export default function InvoicesPage() {
 
       {/* Modal */}
       {showModal && (
-        <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-start justify-center px-4 overflow-y-auto py-8">
+        <div className="fixed inset-0 bg-white/70 backdrop-blur-sm z-50 flex items-start justify-center px-4 overflow-y-auto py-8">
           <div className="bg-[#181824] border border-white/[0.12] rounded-2xl p-6 w-full max-w-2xl shadow-2xl" dir="rtl">
             <div className="flex items-center justify-between mb-5">
               <h2 className="text-white font-bold">{editInvoice ? `تعديل ${editInvoice.number}` : 'فاتورة جديدة'}</h2>
@@ -568,7 +563,7 @@ export default function InvoicesPage() {
         const remaining = Math.max(0, totals.total - existingPaid)
         const METHODS: Record<string, string> = { bank_transfer: 'تحويل بنكي', cash: 'نقداً', card: 'بطاقة', cheque: 'شيك', other: 'أخرى' }
         return (
-          <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-[60] flex items-center justify-center px-4">
+          <div className="fixed inset-0 bg-white/70 backdrop-blur-sm z-[60] flex items-center justify-center px-4">
             <div className="bg-[#181824] border border-white/[0.12] rounded-2xl p-6 w-full max-w-md shadow-2xl" dir="rtl">
               <div className="flex items-center justify-between mb-5">
                 <div>

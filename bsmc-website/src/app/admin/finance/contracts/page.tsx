@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react'
 import { cn } from '@/lib/utils'
+import { deleteAdminItem, upsertAdminItem } from '@/lib/adminDataClient'
 
 type LineItem = { description: string; quantity: number; unitPrice: number }
 type Contract = {
@@ -133,13 +134,6 @@ export default function ContractsPage() {
 
   useEffect(() => { load() }, [load])
 
-  const save = async (list: Contract[]) => {
-    await fetch('/api/admin/data?section=finance_contracts', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(list),
-    })
-  }
-
   const openAdd = () => { setForm(emptyForm()); setEditContract(null); setShowModal(true) }
   const openEdit = (c: Contract) => {
     setForm({ clientName: c.clientName, clientPhone: c.clientPhone, clientEmail: c.clientEmail, date: c.date, startDate: c.startDate, endDate: c.endDate, items: [...c.items], discount: c.discount, tax: c.tax, status: c.status, terms: c.terms, notes: c.notes, attachments: [...(c.attachments ?? [])] })
@@ -148,19 +142,22 @@ export default function ContractsPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault(); setSaving(true)
-    let updated: Contract[]
-    if (editContract) {
-      updated = contracts.map(c => c.id === editContract.id ? { ...c, ...form } : c)
-    } else {
-      updated = [...contracts, { ...form, id: Date.now().toString(), number: genNumber(contracts), createdAt: new Date().toISOString() }]
+    try {
+      const item: Contract = editContract
+        ? { ...editContract, ...form }
+        : { ...form, id: Date.now().toString(), number: genNumber(contracts), createdAt: new Date().toISOString() }
+      const saved = await upsertAdminItem('finance_contracts', item)
+      setContracts(prev => editContract ? prev.map(c => c.id === saved.id ? saved : c) : [...prev, saved])
+      setShowModal(false)
+    } finally {
+      setSaving(false)
     }
-    await save(updated); setContracts(updated); setSaving(false); setShowModal(false)
   }
 
   const deleteContract = async (id: string) => {
     if (!confirm('حذف هذا العقد؟')) return
-    const updated = contracts.filter(c => c.id !== id)
-    await save(updated); setContracts(updated)
+    await deleteAdminItem('finance_contracts', id)
+    setContracts(prev => prev.filter(c => c.id !== id))
   }
 
   const setItem = (idx: number, field: keyof LineItem, val: string | number) =>
@@ -298,7 +295,7 @@ export default function ContractsPage() {
 
       {/* Modal */}
       {showModal && (
-        <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-start justify-center px-4 overflow-y-auto py-8">
+        <div className="fixed inset-0 bg-white/70 backdrop-blur-sm z-50 flex items-start justify-center px-4 overflow-y-auto py-8">
           <div className="bg-[#181824] border border-white/[0.12] rounded-2xl p-6 w-full max-w-2xl shadow-2xl" dir="rtl">
             <div className="flex items-center justify-between mb-5">
               <h2 className="text-white font-bold">{editContract ? `تعديل ${editContract.number}` : 'عقد جديد'}</h2>

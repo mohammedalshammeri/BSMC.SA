@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react'
 import { cn } from '@/lib/utils'
+import { syncAdminItems } from '@/lib/adminDataClient'
 
 /* ── Types ──────────────────────────────────────────────── */
 type Notification = {
@@ -45,9 +46,7 @@ export default function NotificationsPage() {
   useEffect(() => { load() }, [load])
 
   const save = async (list: Notification[]) => {
-    await fetch('/api/admin/data?section=notifications', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(list),
-    })
+    await syncAdminItems('notifications', notifications, list)
   }
 
   const markRead = async (id: string) => {

@@ -1,4 +1,4 @@
-'use client'
+﻿'use client'
 
 import { useRef, useMemo } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
@@ -129,7 +129,7 @@ export default function LusionClothScene() {
     uMouse: { value: new THREE.Vector2(0.5, 0.5) },
     uScroll: { value: 0 },
     uColorStart: { value: new THREE.Color('#060e0c') }, // BSMC Dark Base
-    uColorEnd: { value: new THREE.Color('#63A59F') }    // BSMC Teal Highlight
+    uColorEnd: { value: new THREE.Color('var(--bsmc-gold)') }    // BSMC Teal Highlight
   }), [])
 
   useFrame((state) => {

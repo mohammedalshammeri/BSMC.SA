@@ -1,15 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { readFileSync, writeFileSync } from 'fs'
-import { join } from 'path'
-
-const DATA = join(process.cwd(), 'public', 'data')
-
-function readJSON<T>(file: string): T[] {
-  try {
-    const raw = readFileSync(join(DATA, file), 'utf-8').trim()
-    return raw ? JSON.parse(raw) : []
-  } catch { return [] }
-}
+import { getData, setData } from '@/lib/db'
 
 type Employee = {
   id: string; empId: string; name: string; nameEn: string; photo: string
@@ -63,16 +53,18 @@ export async function GET(
     return NextResponse.json({ error: 'رمز غير صالح' }, { status: 400 })
   }
 
-  const employees = readJSON<Employee>('hr_employees.json')
+  const employees = await getData('hr_employees') as Employee[]
   const employee = employees.find(e => e.portalToken === token)
   if (!employee) {
     return NextResponse.json({ error: 'رمز الوصول غير صحيح' }, { status: 404 })
   }
 
-  const allPayroll    = readJSON<Payroll>('hr_payroll.json')
-  const allLeaves     = readJSON<Leave>('hr_leaves.json')
-  const allAttendance = readJSON<Attendance>('hr_attendance.json')
-  const allPerformance = readJSON<Performance>('hr_performance.json')
+  const [allPayroll, allLeaves, allAttendance, allPerformance] = await Promise.all([
+    getData('hr_payroll'),
+    getData('hr_leaves'),
+    getData('hr_attendance'),
+    getData('hr_performance'),
+  ]) as [Payroll[], Leave[], Attendance[], Performance[]]
 
   // Filter to this employee only
   const payroll    = allPayroll.filter(p => p.employeeId === employee.id)
@@ -186,8 +178,7 @@ export async function PUT(
     return NextResponse.json({ error: 'رمز غير صالح' }, { status: 400 })
   }
 
-  const filePath = join(DATA, 'hr_employees.json')
-  const employees = readJSON<Employee>('hr_employees.json')
+  const employees = await getData('hr_employees') as Employee[]
   const idx = employees.findIndex(e => e.portalToken === token)
   if (idx === -1) {
     return NextResponse.json({ error: 'رمز الوصول غير صحيح' }, { status: 404 })
@@ -202,7 +193,7 @@ export async function PUT(
     }
   }
 
-  writeFileSync(filePath, JSON.stringify(employees, null, 2), 'utf-8')
+  await setData('hr_employees', employees)
 
   return NextResponse.json({
     success: true,

@@ -1,4 +1,4 @@
-'use client'
+﻿'use client'
 
 /**
  * VideoReel — full-screen modal video overlay, Lusion-style.
@@ -81,18 +81,18 @@ export default function VideoReel({ src, label = 'Play Reel' }: VideoReelProps) 
         <span className={cn(
           'relative flex shrink-0 items-center justify-center',
           'w-10 h-10 rounded-full border border-white/25',
-          'group-hover:border-[#63A59F] transition-colors duration-300',
+          'group-hover:border-[var(--bsmc-gold)] transition-colors duration-300',
         )}>
           {/* Play triangle */}
           <svg width="10" height="12" viewBox="0 0 10 12" fill="none">
             <path d="M1 1l8 5-8 5V1z" fill="currentColor" stroke="currentColor"
               strokeWidth="1" strokeLinejoin="round"
-              className="text-[#63A59F]"
+              className="text-[var(--bsmc-gold)]"
             />
           </svg>
           {/* Pulse ring */}
           <span
-            className="absolute inset-0 rounded-full border border-[#63A59F]/30 animate-ping"
+            className="absolute inset-0 rounded-full border border-[var(--bsmc-gold)]/30 animate-ping"
             style={{ animationDuration: '2.5s' }}
           />
         </span>
@@ -123,7 +123,7 @@ export default function VideoReel({ src, label = 'Play Reel' }: VideoReelProps) 
           {/* Video container */}
           <div
             ref={innerRef}
-            className="relative w-full max-w-5xl mx-6 aspect-video bg-black/50 overflow-hidden"
+            className="relative w-full max-w-5xl mx-6 aspect-video bg-white/50 overflow-hidden"
           >
             {src ? (
               <video
@@ -137,7 +137,7 @@ export default function VideoReel({ src, label = 'Play Reel' }: VideoReelProps) 
             ) : (
               /* Placeholder when no src is provided */
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-4">
-                <p className="font-mono text-xs tracking-[0.4em] text-[#63A59F] uppercase">
+                <p className="font-mono text-xs tracking-[0.4em] text-[var(--bsmc-gold)] uppercase">
                   Reel — Coming Soon
                 </p>
                 <p className="font-mono text-[10px] text-white/25 tracking-widest uppercase">

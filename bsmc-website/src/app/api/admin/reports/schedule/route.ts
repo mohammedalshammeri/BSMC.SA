@@ -1,10 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { readFileSync, writeFileSync } from 'fs'
-import { join } from 'path'
 import { requireAuth } from '@/lib/requireAuth'
-
-const DATA = join(process.cwd(), 'public', 'data')
-const SCHEDULE_FILE = join(DATA, 'report_schedules.json')
+import { getData, setData } from '@/lib/db'
 
 type ReportSchedule = {
   id: string
@@ -16,24 +12,15 @@ type ReportSchedule = {
   createdAt: string
 }
 
-function readSchedules(): ReportSchedule[] {
-  try {
-    const raw = readFileSync(SCHEDULE_FILE, 'utf-8').trim()
-    return raw ? JSON.parse(raw) : []
-  } catch { return [] }
-}
-function writeSchedules(data: ReportSchedule[]) {
-  writeFileSync(SCHEDULE_FILE, JSON.stringify(data, null, 2), 'utf-8')
+async function readSchedules(): Promise<ReportSchedule[]> {
+  return await getData('report_schedules') as ReportSchedule[]
 }
 
-function readSection(file: string): any[] {
-  try {
-    const raw = readFileSync(join(DATA, `${file}.json`), 'utf-8').trim()
-    return raw ? JSON.parse(raw) : []
-  } catch { return [] }
+async function writeSchedules(data: ReportSchedule[]) {
+  await setData('report_schedules', data)
 }
 
-function generateReportHTML(type: string): string {
+async function generateReportHTML(type: string): Promise<string> {
   const date = new Date().toLocaleDateString('ar-SA')
   let body = ''
   let title = ''
@@ -41,7 +28,7 @@ function generateReportHTML(type: string): string {
   switch (type) {
     case 'employees': {
       title = 'تقرير الموظفين'
-      const emps = readSection('hr_employees')
+      const emps = await getData('hr_employees') as any[]
       const active = emps.filter((e: any) => e.status === 'active').length
       body = `<div style="padding:24px 32px">
         <h2 style="color:#111;margin:0 0 8px">📊 ${title}</h2>
@@ -55,7 +42,7 @@ function generateReportHTML(type: string): string {
     }
     case 'finance': {
       title = 'تقرير مالي'
-      const inv = readSection('finance_invoices')
+      const inv = await getData('finance_invoices') as any[]
       const paid = inv.filter((i: any) => i.status === 'paid')
       const pending = inv.filter((i: any) => i.status === 'pending' || i.status === 'sent')
       const totalPaid = paid.reduce((s: number, i: any) => s + (Number(i.total) || 0), 0)
@@ -94,7 +81,7 @@ function generateReportHTML(type: string): string {
 export async function GET() {
   const auth = await requireAuth('leads')
   if (auth.error) return auth.error
-  return NextResponse.json(readSchedules())
+  return NextResponse.json(await readSchedules())
 }
 
 /* POST — create/update schedule */
@@ -109,7 +96,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'يرجى تعبئة جميع الحقول' }, { status: 400 })
   }
 
-  const schedules = readSchedules()
+  const schedules = await readSchedules()
   const existing = schedules.find(s => s.reportType === reportType)
 
   if (existing) {
@@ -125,7 +112,7 @@ export async function POST(req: NextRequest) {
     })
   }
 
-  writeSchedules(schedules)
+  await writeSchedules(schedules)
   return NextResponse.json({ ok: true })
 }
 
@@ -135,12 +122,12 @@ export async function PATCH(req: NextRequest) {
   if (auth.error) return auth.error
 
   const body = await req.json().catch(() => ({}))
-  const schedules = readSchedules()
+  const schedules = await readSchedules()
 
   if (body.action === 'toggle' && body.id) {
     const sched = schedules.find(s => s.id === body.id)
     if (sched) sched.enabled = !sched.enabled
-    writeSchedules(schedules)
+    await writeSchedules(schedules)
     return NextResponse.json({ ok: true })
   }
 
@@ -148,7 +135,7 @@ export async function PATCH(req: NextRequest) {
     const sched = schedules.find(s => s.id === body.id)
     if (!sched) return NextResponse.json({ error: 'جدول غير موجود' }, { status: 404 })
 
-    const html = generateReportHTML(sched.reportType)
+    const html = await generateReportHTML(sched.reportType)
     const title = sched.reportType === 'employees' ? 'تقرير الموظفين' : sched.reportType === 'finance' ? 'تقرير مالي' : `تقرير ${sched.reportType}`
 
     // Try to send via Resend
@@ -175,7 +162,7 @@ export async function PATCH(req: NextRequest) {
     }
 
     sched.lastRun = new Date().toISOString()
-    writeSchedules(schedules)
+    await writeSchedules(schedules)
     return NextResponse.json({ ok: true, message: key ? 'تم إرسال التقرير بنجاح' : 'تم حفظ الجدول (لم يتم الإرسال — RESEND_API_KEY غير مضبوط)' })
   }
 
@@ -191,7 +178,7 @@ export async function DELETE(req: NextRequest) {
   const id = searchParams.get('id')
   if (!id) return NextResponse.json({ error: 'معرف مطلوب' }, { status: 400 })
 
-  const schedules = readSchedules().filter(s => s.id !== id)
-  writeSchedules(schedules)
+  const schedules = (await readSchedules()).filter(s => s.id !== id)
+  await writeSchedules(schedules)
   return NextResponse.json({ ok: true })
 }

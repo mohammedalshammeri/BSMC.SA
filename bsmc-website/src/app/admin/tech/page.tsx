@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import { MediaInput } from '@/components/admin/FileUpload'
 import { cn } from '@/lib/utils'
+import { deleteAdminItem, upsertAdminItem } from '@/lib/adminDataClient'
 
 type TechProject = {
   id: number
@@ -165,33 +166,39 @@ export default function AdminTechPage() {
       .then(r => r.json()).then(d => { setProjects(d); setLoading(false) })
   }, [])
 
-  const saveAll = async (updated: TechProject[]) => {
-    setSaving(true)
-    await fetch('/api/admin/data?section=tech', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(updated),
-    })
-    setSaving(false)
+  const markSaved = () => {
     setSavedMsg(true)
     setTimeout(() => setSavedMsg(false), 2500)
   }
 
-  const handleSave = (p: TechProject) => {
-    const updated = editId === -1
-      ? [...projects, { ...p, id: Date.now() }]
-      : projects.map(x => x.id === p.id ? p : x)
-    setProjects(updated)
-    setEditId(null)
-    setAdding(false)
-    saveAll(updated)
+  const saveItem = async (item: TechProject) => {
+    setSaving(true)
+    try {
+      const saved = await upsertAdminItem('tech', item)
+      setProjects(prev => editId === -1 ? [...prev, saved] : prev.map(p => p.id === saved.id ? saved : p))
+      markSaved()
+    } finally {
+      setSaving(false)
+    }
   }
 
-  const handleDelete = (id: number) => {
+  const handleSave = async (p: TechProject) => {
+    const item = editId === -1 ? { ...p, id: Date.now() } : p
+    await saveItem(item)
+    setEditId(null)
+    setAdding(false)
+  }
+
+  const handleDelete = async (id: number) => {
     if (!confirm('هل أنت متأكد من الحذف؟')) return
-    const updated = projects.filter(p => p.id !== id)
-    setProjects(updated)
-    saveAll(updated)
+    setSaving(true)
+    try {
+      await deleteAdminItem('tech', id)
+      setProjects(prev => prev.filter(p => p.id !== id))
+      markSaved()
+    } finally {
+      setSaving(false)
+    }
   }
 
   if (loading) return <div className="text-white/30 font-mono text-sm py-20 text-center">جاري التحميل...</div>

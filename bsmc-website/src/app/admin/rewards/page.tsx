@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react'
 import { cn } from '@/lib/utils'
+import { syncAdminItems } from '@/lib/adminDataClient'
 
 type Badge = { id: string; name: string; icon: string; description: string; points: number; condition: string }
 type Employee = { id: string; name: string; department: string; points: number; level: number; badges: string[]; streak: number }
@@ -75,7 +76,7 @@ export default function RewardsPage() {
   useEffect(() => { load() }, [load])
 
   const save = async (list: Employee[]) => {
-    await fetch('/api/admin/data?section=rewards', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(list) })
+    await syncAdminItems('rewards', employees, list)
   }
 
   const awardBadge = async () => {
@@ -317,7 +318,7 @@ export default function RewardsPage() {
 
       {/* Award Modal */}
       {showAward && (
-        <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center px-4">
+        <div className="fixed inset-0 bg-white/40 backdrop-blur-sm z-50 flex items-center justify-center px-4">
           <div className="bg-white border border-slate-200 rounded-3xl w-full max-w-md p-6 shadow-xl" dir="rtl">
             <div className="flex items-center justify-between mb-5">
               <h2 className="text-lg font-bold text-slate-800">🏅 منح شارة</h2>
@@ -345,7 +346,7 @@ export default function RewardsPage() {
 
       {/* Redeem Confirmation Modal */}
       {redeemReward && (
-        <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center px-4">
+        <div className="fixed inset-0 bg-white/40 backdrop-blur-sm z-50 flex items-center justify-center px-4">
           <div className="bg-white border border-slate-200 rounded-3xl w-full max-w-sm p-6 shadow-xl text-center" dir="rtl">
             {redeemMsg ? (
               <div className="py-6">

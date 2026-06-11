@@ -1,19 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { readFileSync, writeFileSync } from 'fs'
-import { join } from 'path'
-
-const DATA = join(process.cwd(), 'public', 'data')
-
-function readJSON<T>(file: string): T[] {
-  try {
-    const raw = readFileSync(join(DATA, file), 'utf-8').trim()
-    return raw ? JSON.parse(raw) : []
-  } catch { return [] }
-}
-
-function writeJSON(file: string, data: unknown) {
-  writeFileSync(join(DATA, file), JSON.stringify(data, null, 2), 'utf-8')
-}
+import { getData, setData } from '@/lib/db'
 
 type Employee = { id: string; portalToken?: string; name: string; department: string }
 type EmployeeRequest = {
@@ -28,8 +14,8 @@ type EmployeeRequest = {
   createdAt: string
 }
 
-function findEmployee(token: string): Employee | undefined {
-  const employees = readJSON<Employee>('hr_employees.json')
+async function findEmployee(token: string): Promise<Employee | undefined> {
+  const employees = await getData('hr_employees') as Employee[]
   return employees.find(e => e.portalToken === token)
 }
 
@@ -38,10 +24,10 @@ export async function GET(req: NextRequest) {
   const token = req.nextUrl.searchParams.get('token')
   if (!token) return NextResponse.json({ error: 'missing token' }, { status: 400 })
 
-  const emp = findEmployee(token)
+  const emp = await findEmployee(token)
   if (!emp) return NextResponse.json({ error: 'invalid token' }, { status: 403 })
 
-  const all = readJSON<EmployeeRequest>('employee_requests.json')
+  const all = await getData('employee_requests') as EmployeeRequest[]
   const mine = all.filter(r => r.employeeId === emp.id)
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
 
@@ -58,10 +44,10 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'missing fields' }, { status: 400 })
     }
 
-    const emp = findEmployee(token)
+    const emp = await findEmployee(token)
     if (!emp) return NextResponse.json({ error: 'invalid token' }, { status: 403 })
 
-    const all = readJSON<EmployeeRequest>('employee_requests.json')
+    const all = await getData('employee_requests') as EmployeeRequest[]
     const newEntry: EmployeeRequest = {
       id: Date.now().toString(),
       employeeId: emp.id,
@@ -74,7 +60,7 @@ export async function POST(req: NextRequest) {
       createdAt: new Date().toISOString(),
     }
 
-    writeJSON('employee_requests.json', [...all, newEntry])
+    await setData('employee_requests', [...all, newEntry])
     return NextResponse.json({ ok: true, id: newEntry.id })
   } catch {
     return NextResponse.json({ error: 'server error' }, { status: 500 })

@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
+import { deleteAdminItem, upsertAdminItem } from '@/lib/adminDataClient'
 
 /* ── Types ──────────────────────────────────────────────── */
 type CheckItem = { id: string; label: string; done: boolean; doneAt?: string; doneBy?: string }
@@ -58,45 +59,50 @@ export default function OnboardingPage() {
   }, [])
   useEffect(() => { load() }, [load])
 
-  const persist = (list: Onboarding[]) => fetch('/api/admin/data?section=hr_onboarding', {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(list),
-  })
-
   const handleCreate = async (ev: React.FormEvent) => {
     ev.preventDefault(); setSaving(true)
-    const emp = employees.find(e => e.id === form.employeeId)
-    if (!emp) { setSaving(false); return }
-    const next = [...records, {
-      id: Date.now().toString(),
-      employeeId: emp.id, employeeName: emp.name, department: emp.department, hireDate: emp.hireDate,
-      items: buildItems(), notes: form.notes, createdAt: new Date().toISOString(),
-    }]
-    await persist(next); setRecords(next); setSaving(false); setShowModal(false)
-    setActiveId(next[next.length - 1].id)
+    try {
+      const emp = employees.find(e => e.id === form.employeeId)
+      if (!emp) return
+      const saved = await upsertAdminItem('hr_onboarding', {
+        id: Date.now().toString(),
+        employeeId: emp.id, employeeName: emp.name, department: emp.department, hireDate: emp.hireDate,
+        items: buildItems(), notes: form.notes, createdAt: new Date().toISOString(),
+      } as Onboarding)
+      setRecords(prev => [...prev, saved])
+      setShowModal(false)
+      setActiveId(saved.id)
+    } finally {
+      setSaving(false)
+    }
   }
 
   const toggleItem = async (recordId: string, itemId: string) => {
-    const next = records.map(r => r.id === recordId ? {
-      ...r,
-      items: r.items.map(i => i.id === itemId
+    const current = records.find(r => r.id === recordId)
+    if (!current) return
+    const saved = await upsertAdminItem('hr_onboarding', {
+      ...current,
+      items: current.items.map(i => i.id === itemId
         ? { ...i, done: !i.done, doneAt: !i.done ? new Date().toISOString() : undefined }
         : i)
-    } : r)
-    await persist(next); setRecords(next)
+    })
+    setRecords(prev => prev.map(r => r.id === recordId ? saved : r))
   }
 
   const addCustomItem = async (recordId: string, label: string) => {
     if (!label.trim()) return
-    const next = records.map(r => r.id === recordId ? {
-      ...r, items: [...r.items, { id: `ci_${Date.now()}`, label: label.trim(), done: false }]
-    } : r)
-    await persist(next); setRecords(next)
+    const current = records.find(r => r.id === recordId)
+    if (!current) return
+    const saved = await upsertAdminItem('hr_onboarding', {
+      ...current, items: [...current.items, { id: `ci_${Date.now()}`, label: label.trim(), done: false }]
+    })
+    setRecords(prev => prev.map(r => r.id === recordId ? saved : r))
   }
 
   const del = async (id: string) => {
     if (!confirm('حذف هذا السجل؟')) return
-    const next = records.filter(r => r.id !== id)
-    await persist(next); setRecords(next)
+    await deleteAdminItem('hr_onboarding', id)
+    setRecords(prev => prev.filter(r => r.id !== id))
     if (activeId === id) setActiveId(null)
   }
 
@@ -205,7 +211,7 @@ export default function OnboardingPage() {
 
       {/* Create Modal */}
       {showModal && (
-        <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center px-4">
+        <div className="fixed inset-0 bg-white/70 backdrop-blur-sm z-50 flex items-center justify-center px-4">
           <div className="bg-[#181824] border border-white/[0.12] rounded-2xl w-full max-w-sm shadow-2xl" dir="rtl">
             <div className="flex items-center justify-between p-6 border-b border-white/[0.06]">
               <h2 className="text-white font-bold">إنشاء قائمة Onboarding</h2>

@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react'
 import { cn } from '@/lib/utils'
+import { syncAdminItems } from '@/lib/adminDataClient'
 
 type PostStatus = 'draft' | 'scheduled' | 'published' | 'archived'
 type Platform = 'instagram' | 'twitter' | 'linkedin' | 'facebook' | 'tiktok' | 'snapchat'
@@ -93,10 +94,7 @@ export default function SocialPage() {
   useEffect(() => { load() }, [load])
 
   const savePosts = async (list: SocialPost[]) => {
-    await fetch('/api/admin/data?section=social_posts', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(list),
-    })
+    await syncAdminItems('social_posts', posts, list)
   }
 
   const openAdd = (defaults?: Partial<typeof form>) => {
@@ -398,7 +396,7 @@ export default function SocialPage() {
 
       {/* ═══ MODAL ═══ */}
       {showModal && (
-        <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center px-4 overflow-y-auto py-8">
+        <div className="fixed inset-0 bg-white/70 backdrop-blur-sm z-50 flex items-center justify-center px-4 overflow-y-auto py-8">
           <div className="bg-[#181824] border border-white/[0.12] rounded-2xl p-6 w-full max-w-lg shadow-2xl" dir="rtl">
             <div className="flex items-center justify-between mb-5">
               <h2 className="text-white font-bold">{editPost ? 'تعديل المنشور' : 'منشور جديد'}</h2>
@@ -467,7 +465,7 @@ export default function SocialPage() {
 
               {/* Image preview */}
               {form.mediaUrl && (
-                <div className="rounded-xl overflow-hidden border border-white/10 h-32 bg-black">
+                <div className="rounded-xl overflow-hidden border border-white/10 h-32 bg-white">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={form.mediaUrl} alt="preview" className="w-full h-full object-cover opacity-80" />
                 </div>

@@ -1,6 +1,7 @@
 import { cookies } from 'next/headers'
 import { NextResponse } from 'next/server'
-import { verifyToken, SECTION_ACCESS, type JWTPayload, type UserRole } from './auth'
+import { verifyToken, type JWTPayload } from './jwt'
+import { SECTION_ACCESS, type UserRole } from './permissions'
 
 export type AuthResult =
   | { user: JWTPayload; error?: undefined }

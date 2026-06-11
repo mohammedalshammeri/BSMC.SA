@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
+import { deleteAdminItem, upsertAdminItem } from '@/lib/adminDataClient'
 
 /* ── Types ──────────────────────────────────────────────── */
 type Doc = {
@@ -60,22 +61,24 @@ export default function DocumentsPage() {
   }, [])
   useEffect(() => { load() }, [load])
 
-  const persist = (list: Doc[]) => fetch('/api/admin/data?section=hr_documents', {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(list),
-  })
-
   const handleSubmit = async (ev: React.FormEvent) => {
     ev.preventDefault(); setSaving(true)
-    const next = editItem
-      ? docs.map(d => d.id === editItem.id ? { ...editItem, ...form } : d)
-      : [...docs, { ...form, id: Date.now().toString(), createdAt: new Date().toISOString() }]
-    await persist(next); setDocs(next); setSaving(false); setShowModal(false)
+    try {
+      const item: Doc = editItem
+        ? { ...editItem, ...form }
+        : { ...form, id: Date.now().toString(), createdAt: new Date().toISOString() }
+      const saved = await upsertAdminItem('hr_documents', item)
+      setDocs(prev => editItem ? prev.map(d => d.id === saved.id ? saved : d) : [...prev, saved])
+      setShowModal(false)
+    } finally {
+      setSaving(false)
+    }
   }
 
   const del = async (id: string) => {
     if (!confirm('حذف هذه الوثيقة؟')) return
-    const next = docs.filter(d => d.id !== id)
-    await persist(next); setDocs(next)
+    await deleteAdminItem('hr_documents', id)
+    setDocs(prev => prev.filter(d => d.id !== id))
   }
 
   const f = (k: string, v: string) => setForm(p => ({ ...p, [k]: v }))
@@ -203,7 +206,7 @@ export default function DocumentsPage() {
 
       {/* Modal */}
       {showModal && (
-        <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-start justify-center px-4 overflow-y-auto py-8">
+        <div className="fixed inset-0 bg-white/70 backdrop-blur-sm z-50 flex items-start justify-center px-4 overflow-y-auto py-8">
           <div className="bg-[#181824] border border-white/[0.12] rounded-2xl w-full max-w-md shadow-2xl" dir="rtl">
             <div className="flex items-center justify-between p-6 border-b border-white/[0.06]">
               <h2 className="text-white font-bold">{editItem ? 'تعديل الوثيقة' : 'إضافة وثيقة جديدة'}</h2>

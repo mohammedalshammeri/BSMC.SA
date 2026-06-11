@@ -30,7 +30,7 @@ export async function POST(req: NextRequest) {
   await setData('applications', list)
 
   // Notify admins
-  createNotification({
+  await createNotification({
     icon: '📌',
     title: 'طلب توظيف جديد',
     body: `${entry.name} تقدّم لوظيفة: ${entry.jobTitle}`,

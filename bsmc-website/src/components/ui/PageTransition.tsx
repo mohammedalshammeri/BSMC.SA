@@ -1,4 +1,4 @@
-'use client'
+﻿'use client'
 
 import { useEffect, useRef } from 'react'
 import { usePathname } from 'next/navigation'
@@ -40,8 +40,8 @@ export default function PageTransition() {
       <div className="absolute inset-0 flex items-center justify-center">
         <div className="flex items-center gap-3">
           <svg width="24" height="24" viewBox="0 0 28 28" fill="none">
-            <rect x="11" y="0" width="6" height="28" fill="#63A59F" />
-            <rect x="0" y="11" width="28" height="6" fill="#63A59F" />
+            <rect x="11" y="0" width="6" height="28" fill="var(--bsmc-gold)" />
+            <rect x="0" y="11" width="28" height="6" fill="var(--bsmc-gold)" />
           </svg>
           <span className="font-mono text-base font-bold tracking-[0.5em] text-white uppercase">BSMC</span>
         </div>

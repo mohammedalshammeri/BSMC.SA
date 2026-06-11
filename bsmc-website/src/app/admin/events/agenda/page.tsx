@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
+import { syncAdminItems } from '@/lib/adminDataClient'
 
 /* ── Types ─────────────────────────────────────────────── */
 type AgendaItem = {
@@ -94,9 +95,7 @@ export default function EvtAgendaPage() {
   useEffect(() => { load() }, [load])
 
   const persist = async (list: EventAgenda[]) => {
-    await fetch('/api/admin/data?section=evt_agenda', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(list),
-    })
+    await syncAdminItems('evt_agenda', events, list)
   }
 
   const openAdd = () => { setForm(emptyEvent()); setEditEvent(null); setShowModal(true) }
@@ -315,7 +314,7 @@ ${ev.agenda.map(item => `
 
       {/* Event Modal */}
       {showModal && (
-        <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center px-4">
+        <div className="fixed inset-0 bg-white/70 backdrop-blur-sm z-50 flex items-center justify-center px-4">
           <div className="bg-[#181824] border border-white/[0.12] rounded-2xl w-full max-w-md shadow-2xl" dir="rtl">
             <div className="flex items-center justify-between p-6 border-b border-white/[0.06]">
               <h2 className="text-white font-bold">{editEvent ? 'تعديل الفعالية' : 'فعالية جديدة'}</h2>
@@ -349,7 +348,7 @@ ${ev.agenda.map(item => `
 
       {/* Agenda Item Modal */}
       {itemModal && (
-        <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-start justify-center px-4 overflow-y-auto py-8">
+        <div className="fixed inset-0 bg-white/70 backdrop-blur-sm z-50 flex items-start justify-center px-4 overflow-y-auto py-8">
           <div className="bg-[#181824] border border-white/[0.12] rounded-2xl w-full max-w-xl shadow-2xl" dir="rtl">
             <div className="flex items-center justify-between p-6 border-b border-white/[0.06]">
               <h2 className="text-white font-bold">{editItemIdx !== null ? 'تعديل البند' : 'إضافة بند'}</h2>

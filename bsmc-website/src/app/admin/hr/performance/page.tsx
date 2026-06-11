@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import { cn } from '@/lib/utils'
+import { deleteAdminItem, upsertAdminItem } from '@/lib/adminDataClient'
 
 /* ── Types ──────────────────────────────────────────────── */
 type ReviewStatus = 'draft' | 'completed'
@@ -101,12 +102,6 @@ export default function PerformancePage() {
 
   useEffect(() => { load() }, [load])
 
-  const saveData = async (list: Review[]) => {
-    await fetch('/api/admin/data?section=hr_performance', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(list),
-    })
-  }
-
   const filtered = useMemo(() => reviews.filter(r => {
     if (empFilter !== 'all' && r.employeeId !== empFilter) return false
     if (periodFilter !== 'all' && r.period !== periodFilter) return false
@@ -136,23 +131,24 @@ export default function PerformancePage() {
 
   const handleSubmit = async (ev: React.FormEvent) => {
     ev.preventDefault(); setSaving(true)
-    const emp = employees.find(e => e.id === form.employeeId)
-    const overallRating = calcOverall(form)
-    if (editRev) {
-      const updated = reviews.map(r => r.id === editRev.id ? { ...r, ...form, overallRating, employeeName: emp?.name ?? '', department: emp?.department ?? '' } : r)
-      await saveData(updated); setReviews(updated)
-    } else {
-      const newRev: Review = { ...form, id: Date.now().toString(), overallRating, employeeName: emp?.name ?? '', department: emp?.department ?? '', createdAt: new Date().toISOString() }
-      const updated = [...reviews, newRev]
-      await saveData(updated); setReviews(updated)
+    try {
+      const emp = employees.find(e => e.id === form.employeeId)
+      const overallRating = calcOverall(form)
+      const item: Review = editRev
+        ? { ...editRev, ...form, overallRating, employeeName: emp?.name ?? '', department: emp?.department ?? '' }
+        : { ...form, id: Date.now().toString(), overallRating, employeeName: emp?.name ?? '', department: emp?.department ?? '', createdAt: new Date().toISOString() }
+      const saved = await upsertAdminItem('hr_performance', item)
+      setReviews(prev => editRev ? prev.map(r => r.id === saved.id ? saved : r) : [...prev, saved])
+      setShowModal(false)
+    } finally {
+      setSaving(false)
     }
-    setSaving(false); setShowModal(false)
   }
 
   const deleteRev = async (id: string) => {
     if (!confirm('حذف هذا التقييم؟')) return
-    const updated = reviews.filter(r => r.id !== id)
-    await saveData(updated); setReviews(updated)
+    await deleteAdminItem('hr_performance', id)
+    setReviews(prev => prev.filter(r => r.id !== id))
   }
 
   const exportCSV = () => {
@@ -343,7 +339,7 @@ export default function PerformancePage() {
       {/* View Details Drawer */}
       {viewRev && (
         <>
-          <div className="fixed inset-0 bg-black/50 z-40" onClick={() => setViewRev(null)} />
+          <div className="fixed inset-0 bg-white/50 z-40" onClick={() => setViewRev(null)} />
           <div className="fixed top-0 left-0 h-full w-full max-w-sm bg-[#12121E] border-r border-white/[0.08] z-50 overflow-y-auto p-6 shadow-2xl" dir="rtl">
             <div className="flex justify-between items-center mb-6">
               <h2 className="text-white font-bold">تفاصيل التقييم</h2>
@@ -398,7 +394,7 @@ export default function PerformancePage() {
 
       {/* Add/Edit Modal */}
       {showModal && (
-        <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-start justify-center px-4 py-8 overflow-y-auto">
+        <div className="fixed inset-0 bg-white/70 backdrop-blur-sm z-50 flex items-start justify-center px-4 py-8 overflow-y-auto">
           <div className="bg-[#181824] border border-white/[0.12] rounded-2xl w-full max-w-lg shadow-2xl" dir="rtl">
             <div className="flex justify-between items-center p-6 border-b border-white/[0.06]">
               <h2 className="text-white font-bold text-lg">{editRev ? 'تعديل التقييم' : 'إنشاء تقييم جديد'}</h2>

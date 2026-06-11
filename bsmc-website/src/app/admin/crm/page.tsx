@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react'
 import { cn } from '@/lib/utils'
+import { deleteAdminItem, upsertAdminItem } from '@/lib/adminDataClient'
 
 type Deal = {
   id: string
@@ -79,46 +80,36 @@ export default function CRMPage() {
 
   useEffect(() => { load() }, [load])
 
-  const saveDeals = async (list: Deal[]) => {
-    await fetch('/api/admin/data?section=crm_deals', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(list),
-    })
-  }
-  const saveActivities = async (list: Activity[]) => {
-    await fetch('/api/admin/data?section=crm_activities', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(list),
-    })
-  }
-
   const openAdd = () => { setForm(emptyDeal()); setEditDeal(null); setShowModal(true) }
   const openEdit = (d: Deal) => { setForm({ title: d.title, clientName: d.clientName, value: d.value, stage: d.stage, dueDate: d.dueDate, notes: d.notes }); setEditDeal(d); setShowModal(true) }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault(); setSaving(true)
-    let updated: Deal[]
-    if (editDeal) {
-      updated = deals.map(d => d.id === editDeal.id ? { ...d, ...form } : d)
-    } else {
-      const newDeal: Deal = { ...form, id: Date.now().toString(), createdAt: new Date().toISOString() }
-      updated = [...deals, newDeal]
+    try {
+      const item: Deal = editDeal
+        ? { ...editDeal, ...form }
+        : { ...form, id: Date.now().toString(), createdAt: new Date().toISOString() }
+      const saved = await upsertAdminItem('crm_deals', item)
+      setDeals(prev => editDeal ? prev.map(d => d.id === saved.id ? saved : d) : [...prev, saved])
+      setShowModal(false)
+    } finally {
+      setSaving(false)
     }
-    await saveDeals(updated); setDeals(updated); setSaving(false); setShowModal(false)
   }
 
   const deleteDeal = async (id: string) => {
     if (!confirm('حذف هذه الصفقة؟')) return
-    const updated = deals.filter(d => d.id !== id)
-    await saveDeals(updated); setDeals(updated)
+    await deleteAdminItem('crm_deals', id)
+    setDeals(prev => prev.filter(d => d.id !== id))
     if (selectedDeal?.id === id) setSelectedDeal(null)
   }
 
   const moveStage = async (id: string, stage: Deal['stage']) => {
     const deal = deals.find(d => d.id === id)
-    const updated = deals.map(d => d.id === id ? { ...d, stage } : d)
-    await saveDeals(updated); setDeals(updated)
-    if (selectedDeal?.id === id) setSelectedDeal(prev => prev ? { ...prev, stage } : null)
+    if (!deal) return
+    const savedDeal = await upsertAdminItem('crm_deals', { ...deal, stage })
+    setDeals(prev => prev.map(d => d.id === id ? savedDeal : d))
+    if (selectedDeal?.id === id) setSelectedDeal(savedDeal)
 
     // Auto-log stage change
     const oldLabel = STAGES.find(s => s.id === deal?.stage)?.label ?? ''
@@ -128,8 +119,8 @@ export default function CRMPage() {
       text: `تم نقل الصفقة من "${oldLabel}" إلى "${newLabel}"`,
       by: '', createdAt: new Date().toISOString(),
     }
-    const updatedActs = [...activities, act]
-    await saveActivities(updatedActs); setActivities(updatedActs)
+    const savedAct = await upsertAdminItem('crm_activities', act)
+    setActivities(prev => [...prev, savedAct])
   }
 
   const addActivity = async () => {
@@ -139,8 +130,8 @@ export default function CRMPage() {
       id: Date.now().toString(), dealId: selectedDeal.id, type: actType,
       text: actText.trim(), by: '', createdAt: new Date().toISOString(),
     }
-    const updated = [...activities, act]
-    await saveActivities(updated); setActivities(updated)
+    const saved = await upsertAdminItem('crm_activities', act)
+    setActivities(prev => [...prev, saved])
     setActText(''); setSavingAct(false)
   }
 
@@ -347,7 +338,7 @@ export default function CRMPage() {
 
       {/* Modal */}
       {showModal && (
-        <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center px-4">
+        <div className="fixed inset-0 bg-white/70 backdrop-blur-sm z-50 flex items-center justify-center px-4">
           <div className="bg-[#181824] border border-white/[0.12] rounded-2xl p-6 w-full max-w-md shadow-2xl" dir="rtl">
             <div className="flex items-center justify-between mb-5">
               <h2 className="text-white font-bold">{editDeal ? 'تعديل الصفقة' : 'صفقة جديدة'}</h2>

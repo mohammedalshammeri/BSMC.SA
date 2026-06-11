@@ -4,6 +4,7 @@ import { useState, useEffect, useMemo } from 'react'
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import type { Repo } from '../../page'
+import { syncAdminItems, upsertAdminItem } from '@/lib/adminDataClient'
 
 /* ── Types ─────────────────────────────────────────────── */
 interface RepoCommit {
@@ -44,7 +45,7 @@ const inputCls = 'w-full bg-[#0E0E18] border border-white/10 rounded-lg px-3 py-
 /* ── Modal ─────────────────────────────────────────────── */
 function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-white/60 backdrop-blur-sm">
       <div className="bg-[#181824] border border-white/10 rounded-2xl w-full max-w-xl">
         <div className="flex items-center justify-between p-5 border-b border-white/10">
           <h2 className="text-white font-semibold">{title}</h2>
@@ -88,13 +89,13 @@ export default function CommitsPage() {
   }
 
   async function saveAll(list: RepoCommit[]) {
-    const allRes: RepoCommit[] = await fetch(API('repo_commits')).then(r => r.json())
-    const others = allRes.filter(c => c.repoId !== id)
-    await fetch(API('repo_commits'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify([...others, ...list]) })
+    await syncAdminItems('repo_commits', commits, list)
 
     // Update repo updatedAt
-    const allRepos: Repo[] = await fetch(API('repos')).then(r => r.json())
-    await fetch(API('repos'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(allRepos.map(r => r.id === id ? { ...r, updatedAt: now() } : r)) })
+    if (repo) {
+      const updatedRepo = await upsertAdminItem('repos', { ...repo, updatedAt: now() })
+      setRepo(updatedRepo)
+    }
 
     setCommits(list)
   }

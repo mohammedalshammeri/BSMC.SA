@@ -1,19 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { readFileSync, writeFileSync } from 'fs'
-import { join } from 'path'
 import { requireAuth } from '@/lib/requireAuth'
-
-const DATA = join(process.cwd(), 'public', 'data')
-
-function readJSON<T>(file: string): T[] {
-  try {
-    const raw = readFileSync(join(DATA, file), 'utf-8').trim()
-    return raw ? JSON.parse(raw) : []
-  } catch { return [] }
-}
-function writeJSON(file: string, data: unknown) {
-  writeFileSync(join(DATA, file), JSON.stringify(data, null, 2), 'utf-8')
-}
+import { getData, setData } from '@/lib/db'
 
 type LineItem = { description: string; quantity: number; unitPrice: number }
 type Invoice = {
@@ -172,7 +159,7 @@ export async function POST(req: NextRequest) {
 
   try {
     if (docType === 'invoice') {
-      const list = readJSON<Invoice>('finance_invoices.json')
+      const list = await getData('finance_invoices') as Invoice[]
       const inv = list.find(i => i.id === docId)
       if (!inv) return NextResponse.json({ error: 'الفاتورة غير موجودة' }, { status: 404 })
       if (!inv.clientEmail?.trim()) return NextResponse.json({ error: 'لا يوجد بريد إلكتروني للعميل' }, { status: 400 })
@@ -180,24 +167,24 @@ export async function POST(req: NextRequest) {
       await sendViaResend(inv.clientEmail, `فاتورة ${inv.number} من شركة BSMC`, invoiceEmailHTML(inv))
 
       // Update status → sent
-      writeJSON('finance_invoices.json', list.map(i => i.id === docId ? { ...i, status: 'sent' } : i))
+      await setData('finance_invoices', list.map(i => i.id === docId ? { ...i, status: 'sent' } : i))
       return NextResponse.json({ ok: true })
     }
 
     if (docType === 'quote') {
-      const list = readJSON<Quote>('finance_quotes.json')
+      const list = await getData('finance_quotes') as Quote[]
       const q = list.find(i => i.id === docId)
       if (!q) return NextResponse.json({ error: 'عرض السعر غير موجود' }, { status: 404 })
       if (!q.clientEmail?.trim()) return NextResponse.json({ error: 'لا يوجد بريد إلكتروني للعميل' }, { status: 400 })
 
       await sendViaResend(q.clientEmail, `عرض سعر ${q.number} من شركة BSMC`, quoteEmailHTML(q))
 
-      writeJSON('finance_quotes.json', list.map(i => i.id === docId ? { ...i, status: 'sent' } : i))
+      await setData('finance_quotes', list.map(i => i.id === docId ? { ...i, status: 'sent' } : i))
       return NextResponse.json({ ok: true })
     }
 
     if (docType === 'reminder') {
-      const list = readJSON<Invoice>('finance_invoices.json')
+      const list = await getData('finance_invoices') as Invoice[]
       const inv = list.find(i => i.id === docId)
       if (!inv) return NextResponse.json({ error: 'الفاتورة غير موجودة' }, { status: 404 })
       if (!inv.clientEmail?.trim()) return NextResponse.json({ error: 'لا يوجد بريد إلكتروني للعميل' }, { status: 400 })
@@ -240,7 +227,7 @@ export async function POST(req: NextRequest) {
 
     if (docType === 'contract_expiry') {
       type Contract = { id: string; number: string; clientName: string; clientEmail: string; endDate: string; items: LineItem[]; discount: number; tax: number; notes: string }
-      const list = readJSON<Contract>('finance_contracts.json')
+      const list = await getData('finance_contracts') as Contract[]
       const c = list.find(i => i.id === docId)
       if (!c) return NextResponse.json({ error: 'العقد غير موجود' }, { status: 404 })
       if (!c.clientEmail?.trim()) return NextResponse.json({ error: 'لا يوجد بريد إلكتروني للعميل' }, { status: 400 })

@@ -1,4 +1,4 @@
-import type { Metadata } from 'next'
+﻿import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
   title: 'بوابة العملاء | BSMC',
@@ -11,8 +11,8 @@ export default function ClientPortalLayout({ children }: { children: React.React
       {/* Portal Header */}
       <header className="border-b border-white/[0.07] bg-[#181824]/80 backdrop-blur-md sticky top-0 z-10">
         <div className="max-w-5xl mx-auto px-4 py-3 flex items-center gap-3">
-          <div className="w-8 h-8 rounded-lg bg-[#63A59F]/20 border border-[#63A59F]/30 flex items-center justify-center">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#63A59F" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+          <div className="w-8 h-8 rounded-lg bg-[var(--bsmc-gold)]/20 border border-[var(--bsmc-gold)]/30 flex items-center justify-center">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--bsmc-gold)" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
               <path d="M20 7H4a2 2 0 00-2 2v6a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2z" />
               <path d="M16 21V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v16" />
             </svg>

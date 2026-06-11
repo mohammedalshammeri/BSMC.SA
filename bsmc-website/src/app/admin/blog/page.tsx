@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import { MediaInput } from '@/components/admin/FileUpload'
 import { cn } from '@/lib/utils'
+import { deleteAdminItem, upsertAdminItem } from '@/lib/adminDataClient'
 
 type BlogPost = {
   id: number
@@ -154,24 +155,37 @@ export default function AdminBlogPage() {
       .then(r => r.json()).then(d => { setPosts(d); setLoading(false) })
   }, [])
 
-  const saveAll = async (updated: BlogPost[]) => {
+  const markSaved = () => {
+    setSavedMsg(true)
+    setTimeout(() => setSavedMsg(false), 2500)
+  }
+
+  const saveItem = async (item: BlogPost) => {
     setSaving(true)
-    await fetch('/api/admin/data?section=blog', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(updated),
-    })
-    setSaving(false); setSavedMsg(true); setTimeout(() => setSavedMsg(false), 2500)
+    try {
+      const saved = await upsertAdminItem('blog', item)
+      setPosts(prev => editId === -1 ? [...prev, saved] : prev.map(p => p.id === saved.id ? saved : p))
+      markSaved()
+    } finally {
+      setSaving(false)
+    }
   }
 
-  const handleSave = (p: BlogPost) => {
-    const updated = editId === -1 ? [...posts, { ...p, id: Date.now() }] : posts.map(x => x.id === p.id ? p : x)
-    setPosts(updated); setEditId(null); setAdding(false); saveAll(updated)
+  const handleSave = async (p: BlogPost) => {
+    await saveItem(editId === -1 ? { ...p, id: Date.now() } : p)
+    setEditId(null); setAdding(false)
   }
 
-  const handleDelete = (id: number) => {
+  const handleDelete = async (id: number) => {
     if (!confirm('هل أنت متأكد؟')) return
-    const updated = posts.filter(p => p.id !== id); setPosts(updated); saveAll(updated)
+    setSaving(true)
+    try {
+      await deleteAdminItem('blog', id)
+      setPosts(prev => prev.filter(p => p.id !== id))
+      markSaved()
+    } finally {
+      setSaving(false)
+    }
   }
 
   if (loading) return <div className="text-white/30 font-mono text-sm py-20 text-center">جاري التحميل...</div>

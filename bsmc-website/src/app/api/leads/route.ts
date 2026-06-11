@@ -32,7 +32,7 @@ export async function POST(req: NextRequest) {
   await setData('leads', list)
 
   // Notify admins
-  createNotification({
+  await createNotification({
     icon: '👤',
     title: 'عميل محتمل جديد',
     body: `${entry.name}${entry.company ? ' — ' + entry.company : ''} طلب تواصل`,

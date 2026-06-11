@@ -2,7 +2,7 @@
 const en = {
   meta: {
     siteName: 'BSMC',
-    fullName: 'Business Solutions Marketing',
+    fullName: 'BSMC — Business Solutions',
     siteDescription: 'Marketing, Technology & Events — Saudi Arabia',
     city: 'Hail, Saudi Arabia',
     email: 'info@bsmc.sa',
@@ -216,8 +216,8 @@ const en = {
     tagline: 'Marketing. Technology. Events.',
     location: 'Hail, Saudi Arabia',
     email: 'info@bsmc.sa',
-    copyright: '©2026 BSMC — Business Solutions Marketing',
-    legal: 'شركة حلول الأعمال للتسويق ذ.م.م',
+    copyright: '©2026 BSMC — Business Solutions',
+    legal: 'BSMC — Business Solutions LLC',
     links: [
       { label: 'About',    href: '/about'    },
       { label: 'Services', href: '/services' },

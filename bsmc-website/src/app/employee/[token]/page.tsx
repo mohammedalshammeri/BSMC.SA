@@ -88,7 +88,7 @@ function Stars({ r }: { r: number }) {
 }
 function ratingColor(r: number) {
   if (r >= 4.5) return 'text-emerald-400'
-  if (r >= 3.5) return 'text-[#63A59F]'
+  if (r >= 3.5) return 'text-[var(--bsmc-gold)]'
   if (r >= 2.5) return 'text-amber-400'
   return 'text-orange-400'
 }
@@ -217,7 +217,7 @@ export default function EmployeePortalPage() {
   if (loading) return (
     <div className="min-h-screen bg-[#0E0E18] flex items-center justify-center" dir="rtl">
       <div className="text-center">
-        <div className="w-16 h-16 rounded-2xl bg-[#63A59F]/20 flex items-center justify-center mx-auto mb-4 animate-pulse">
+        <div className="w-16 h-16 rounded-2xl bg-[var(--bsmc-gold)]/20 flex items-center justify-center mx-auto mb-4 animate-pulse">
           <span className="text-3xl">👤</span>
         </div>
         <p className="text-white/50">جاري التحميل...</p>
@@ -278,9 +278,9 @@ export default function EmployeePortalPage() {
   return (
     <div className="min-h-screen bg-[#0E0E18]" dir="rtl">
       {/* Top banner */}
-      <div className="bg-gradient-to-l from-[#63A59F]/30 via-[#0E0E18] to-[#0E0E18] border-b border-white/[0.06]">
+      <div className="bg-gradient-to-l from-[var(--bsmc-gold)]/30 via-[#0E0E18] to-[#0E0E18] border-b border-white/[0.06]">
         <div className="max-w-4xl mx-auto px-4 py-4 flex items-center gap-3">
-          <div className="w-8 h-8 rounded-xl bg-[#63A59F] flex items-center justify-center">
+          <div className="w-8 h-8 rounded-xl bg-[var(--bsmc-gold)] flex items-center justify-center">
             <span className="text-black font-black text-sm">B</span>
           </div>
           <div>
@@ -292,16 +292,16 @@ export default function EmployeePortalPage() {
 
       <div className="max-w-4xl mx-auto px-4 py-6 space-y-6">
         {/* Profile card */}
-        <div className="bg-gradient-to-l from-[#63A59F]/10 to-white/[0.02] border border-[#63A59F]/20 rounded-3xl p-6">
+        <div className="bg-gradient-to-l from-[var(--bsmc-gold)]/10 to-white/[0.02] border border-[var(--bsmc-gold)]/20 rounded-3xl p-6">
           <div className="flex flex-wrap items-start gap-5">
             {/* Avatar — clickable for upload */}
             <div className="relative group cursor-pointer shrink-0" onClick={() => fileInputRef.current?.click()}>
-              <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-[#63A59F]/60 to-[#63A59F]/20 border border-[#63A59F]/30 flex items-center justify-center text-3xl font-black text-white overflow-hidden">
+              <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-[var(--bsmc-gold)]/60 to-[var(--bsmc-gold)]/20 border border-[var(--bsmc-gold)]/30 flex items-center justify-center text-3xl font-black text-white overflow-hidden">
                 {emp.photo
                   ? <img src={emp.photo} alt={emp.name} className="w-20 h-20 rounded-2xl object-cover" />
                   : emp.name?.[0]}
               </div>
-              <div className="absolute inset-0 rounded-2xl bg-black/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+              <div className="absolute inset-0 rounded-2xl bg-white/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
                 {uploading ? <span className="text-white/80 text-xs animate-pulse">⏳</span> : <span className="text-white/80 text-lg">📷</span>}
               </div>
               <input ref={fileInputRef} type="file" accept=".jpg,.jpeg,.png,.webp" className="hidden"
@@ -311,7 +311,7 @@ export default function EmployeePortalPage() {
             <div className="flex-1 min-w-0">
               <p className="text-white text-2xl font-black">{emp.name}</p>
               {emp.nameEn && <p className="text-white/40 text-sm mt-0.5">{emp.nameEn}</p>}
-              <p className="text-[#63A59F] font-medium mt-1">{emp.jobTitle}</p>
+              <p className="text-[var(--bsmc-gold)] font-medium mt-1">{emp.jobTitle}</p>
               <div className="flex flex-wrap gap-2 mt-3">
                 <span className="bg-white/[0.06] border border-white/10 rounded-xl px-3 py-1 text-white/60 text-xs">{emp.department}</span>
                 <span className="bg-white/[0.06] border border-white/10 rounded-xl px-3 py-1 text-white/60 text-xs">{emp.workLocation}</span>
@@ -323,7 +323,7 @@ export default function EmployeePortalPage() {
             </div>
             {/* Years badge */}
             <div className="text-center shrink-0">
-              <p className="text-[#63A59F] font-black text-4xl leading-none">{yearsOfService}</p>
+              <p className="text-[var(--bsmc-gold)] font-black text-4xl leading-none">{yearsOfService}</p>
               <p className="text-white/40 text-xs mt-1">سنوات الخدمة</p>
               {nextAnniversaryDays <= 30 && (
                 <p className="text-amber-400 text-[10px] mt-1">🎂 {nextAnniversaryDays} يوم للذكرى السنوية</p>
@@ -351,7 +351,7 @@ export default function EmployeePortalPage() {
         <div className="flex overflow-x-auto gap-1 bg-white/[0.03] border border-white/[0.08] rounded-2xl p-1">
           {TABS.map(t => (
             <button key={t.id} onClick={() => setActiveTab(t.id)}
-              className={`flex-1 min-w-fit px-4 py-2.5 rounded-xl text-xs font-medium transition-all whitespace-nowrap ${activeTab === t.id ? 'bg-[#63A59F] text-black font-bold' : 'text-white/45 hover:text-white'}`}>
+              className={`flex-1 min-w-fit px-4 py-2.5 rounded-xl text-xs font-medium transition-all whitespace-nowrap ${activeTab === t.id ? 'bg-[var(--bsmc-gold)] text-black font-bold' : 'text-white/45 hover:text-white'}`}>
               {t.icon} {t.label}
             </button>
           ))}
@@ -362,7 +362,7 @@ export default function EmployeePortalPage() {
           <div className="space-y-4">
             {/* KPIs */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-              <StatCard label="الراتب الإجمالي الشهري" value={`${SAR(emp.grossSalary)} ر.س`} color="text-[#63A59F]" />
+              <StatCard label="الراتب الإجمالي الشهري" value={`${SAR(emp.grossSalary)} ر.س`} color="text-[var(--bsmc-gold)]" />
               <StatCard label="إجازة سنوية متبقية" value={lb.annualRemaining} sub={`من أصل ${lb.annualTotal} يوم`} color="text-emerald-400" />
               <StatCard label="حضور هذا الشهر" value={attStats.present} sub={`${attStats.late} تأخر · ${attStats.absent} غياب`} color="text-blue-400" />
               <StatCard label="آخر تقييم أداء" value={performance[0] ? `${performance[0].overallRating.toFixed(1)}/5` : '—'} sub={performance[0]?.period} color={performance[0] ? ratingColor(performance[0].overallRating) : 'text-white/30'} />
@@ -386,7 +386,7 @@ export default function EmployeePortalPage() {
                     ))}
                     <div className="flex justify-between pt-3 border-t border-white/[0.08]">
                       <span className="text-white font-bold">صافي الراتب</span>
-                      <span className="text-[#63A59F] font-black text-xl font-mono">{SAR(lp.netSalary)} ر.س</span>
+                      <span className="text-[var(--bsmc-gold)] font-black text-xl font-mono">{SAR(lp.netSalary)} ر.س</span>
                     </div>
                   </div>
                   <div className="text-center">
@@ -440,15 +440,15 @@ export default function EmployeePortalPage() {
                       <div key={row.l} className="flex items-center gap-3">
                         <span className="text-white/40 text-xs w-24 shrink-0">{row.l}</span>
                         <div className="flex-1 h-1.5 bg-white/[0.06] rounded-full overflow-hidden">
-                          <div className="h-full rounded-full" style={{ width: `${(row.v / 5) * 100}%`, background: row.v >= 4 ? '#10b981' : row.v >= 3 ? '#63A59F' : '#f59e0b' }} />
+                          <div className="h-full rounded-full" style={{ width: `${(row.v / 5) * 100}%`, background: row.v >= 4 ? '#10b981' : row.v >= 3 ? 'var(--bsmc-gold)' : '#f59e0b' }} />
                         </div>
                         <span className="text-white/50 text-xs w-4">{row.v}</span>
                       </div>
                     ))}
                   </div>
                   {performance[0].goals && (
-                    <div className="bg-[#63A59F]/5 border border-[#63A59F]/15 rounded-xl p-4 w-full">
-                      <p className="text-[#63A59F]/60 text-[10px] font-mono mb-1">الأهداف القادمة</p>
+                    <div className="bg-[var(--bsmc-gold)]/5 border border-[var(--bsmc-gold)]/15 rounded-xl p-4 w-full">
+                      <p className="text-[var(--bsmc-gold)]/60 text-[10px] font-mono mb-1">الأهداف القادمة</p>
                       <p className="text-white/65 text-sm">{performance[0].goals}</p>
                     </div>
                   )}
@@ -479,7 +479,7 @@ export default function EmployeePortalPage() {
                 ))}
                 <div className="flex justify-between items-center pt-2">
                   <span className="text-white font-bold">الإجمالي الشهري</span>
-                  <span className="text-[#63A59F] font-black text-2xl font-mono">{SAR(emp.grossSalary)} <span className="text-sm font-medium">ر.س</span></span>
+                  <span className="text-[var(--bsmc-gold)] font-black text-2xl font-mono">{SAR(emp.grossSalary)} <span className="text-sm font-medium">ر.س</span></span>
                 </div>
               </div>
               {(emp.bankName || emp.ibanMasked) && (
@@ -520,7 +520,7 @@ export default function EmployeePortalPage() {
                       </div>
                       <div>
                         <p className="text-white/35 text-[10px]">صافي الراتب</p>
-                        <p className="text-[#63A59F] font-mono font-black text-lg">{SAR(lp.netSalary)}</p>
+                        <p className="text-[var(--bsmc-gold)] font-mono font-black text-lg">{SAR(lp.netSalary)}</p>
                       </div>
                     </div>
                     {(lp.bonus > 0 || lp.overtimePay > 0) && (
@@ -570,7 +570,7 @@ export default function EmployeePortalPage() {
                           <div className="flex items-center gap-2 mb-1">
                             <span className={`${lt.color} text-xs font-medium`}>{lt.label}</span>
                             <span className="text-white/20">·</span>
-                            <span className="text-[#63A59F] font-bold text-sm">{l.days} يوم</span>
+                            <span className="text-[var(--bsmc-gold)] font-bold text-sm">{l.days} يوم</span>
                           </div>
                           <p className="text-white/55 text-xs">{l.startDate} ← {l.endDate}</p>
                           {l.reason && <p className="text-white/35 text-xs mt-1 italic">"{l.reason}"</p>}
@@ -661,7 +661,7 @@ export default function EmployeePortalPage() {
                             </div>
                           </div>
                           <div className="h-1.5 bg-white/[0.06] rounded-full overflow-hidden">
-                            <div className="h-full rounded-full transition-all" style={{ width: `${(row.value / 5) * 100}%`, background: row.value >= 4 ? '#10b981' : row.value >= 3 ? '#63A59F' : '#f59e0b' }} />
+                            <div className="h-full rounded-full transition-all" style={{ width: `${(row.value / 5) * 100}%`, background: row.value >= 4 ? '#10b981' : row.value >= 3 ? 'var(--bsmc-gold)' : '#f59e0b' }} />
                           </div>
                         </div>
                       ))}
@@ -674,8 +674,8 @@ export default function EmployeePortalPage() {
                     </div>
                   )}
                   {rev.goals && (
-                    <div className="mt-4 bg-[#63A59F]/5 border border-[#63A59F]/15 rounded-xl p-4">
-                      <p className="text-[#63A59F]/60 text-[10px] font-mono uppercase mb-2">أهداف الفترة القادمة</p>
+                    <div className="mt-4 bg-[var(--bsmc-gold)]/5 border border-[var(--bsmc-gold)]/15 rounded-xl p-4">
+                      <p className="text-[var(--bsmc-gold)]/60 text-[10px] font-mono uppercase mb-2">أهداف الفترة القادمة</p>
                       <p className="text-white/65 text-sm leading-relaxed">{rev.goals}</p>
                     </div>
                   )}
@@ -713,14 +713,14 @@ export default function EmployeePortalPage() {
                   </div>
                 )}
                 <button type="submit" disabled={reqSubmitting}
-                  className="w-full bg-[#63A59F] text-black font-bold rounded-xl py-3 text-sm hover:bg-[#7ABFB9] transition-colors disabled:opacity-50">
+                  className="w-full bg-[var(--bsmc-gold)] text-black font-bold rounded-xl py-3 text-sm hover:bg-[#7ABFB9] transition-colors disabled:opacity-50">
                   {reqSubmitting ? 'جار الإرسال...' : 'إرسال الطلب'}
                 </button>
               </form>
             </Section>
 
             <Section title="طلباتي السابقة" icon="📋">
-              <button onClick={loadRequests} className="text-[#63A59F] text-xs mb-4 underline">تحديث القائمة</button>
+              <button onClick={loadRequests} className="text-[var(--bsmc-gold)] text-xs mb-4 underline">تحديث القائمة</button>
               {requests.length === 0 ? (
                 <p className="text-white/30 text-sm text-center py-6">لا يوجد طلبات سابقة</p>
               ) : (
@@ -757,12 +757,12 @@ export default function EmployeePortalPage() {
             <Section title="الصورة الشخصية" icon="📷">
               <div className="flex items-center gap-5">
                 <div className="relative group cursor-pointer" onClick={() => fileInputRef.current?.click()}>
-                  <div className="w-24 h-24 rounded-2xl bg-gradient-to-br from-[#63A59F]/60 to-[#63A59F]/20 border-2 border-[#63A59F]/40 flex items-center justify-center text-4xl font-black text-white overflow-hidden">
+                  <div className="w-24 h-24 rounded-2xl bg-gradient-to-br from-[var(--bsmc-gold)]/60 to-[var(--bsmc-gold)]/20 border-2 border-[var(--bsmc-gold)]/40 flex items-center justify-center text-4xl font-black text-white overflow-hidden">
                     {emp.photo
                       ? <img src={emp.photo} alt={emp.name} className="w-24 h-24 rounded-2xl object-cover" />
                       : emp.name?.[0]}
                   </div>
-                  <div className="absolute inset-0 rounded-2xl bg-black/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                  <div className="absolute inset-0 rounded-2xl bg-white/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
                     {uploading ? <span className="animate-pulse text-white">⏳</span> : <span className="text-white text-lg">📷</span>}
                   </div>
                 </div>
@@ -780,18 +780,18 @@ export default function EmployeePortalPage() {
                   <div className="space-y-1.5">
                     <label className="text-white/40 text-xs font-mono uppercase tracking-wider">رقم الجوال</label>
                     <input type="tel" value={editForm.phone} onChange={e => setEditForm(p => ({ ...p, phone: e.target.value }))}
-                      className="bg-white/[0.06] border border-white/10 rounded-xl px-4 py-2.5 text-white text-sm outline-none w-full focus:border-[#63A59F]/50 transition-colors" dir="ltr" />
+                      className="bg-white/[0.06] border border-white/10 rounded-xl px-4 py-2.5 text-white text-sm outline-none w-full focus:border-[var(--bsmc-gold)]/50 transition-colors" dir="ltr" />
                   </div>
                   <div className="space-y-1.5">
                     <label className="text-white/40 text-xs font-mono uppercase tracking-wider">البريد الإلكتروني</label>
                     <input type="email" value={editForm.email} onChange={e => setEditForm(p => ({ ...p, email: e.target.value }))}
-                      className="bg-white/[0.06] border border-white/10 rounded-xl px-4 py-2.5 text-white text-sm outline-none w-full focus:border-[#63A59F]/50 transition-colors" dir="ltr" />
+                      className="bg-white/[0.06] border border-white/10 rounded-xl px-4 py-2.5 text-white text-sm outline-none w-full focus:border-[var(--bsmc-gold)]/50 transition-colors" dir="ltr" />
                   </div>
                 </div>
                 <div className="space-y-1.5">
                   <label className="text-white/40 text-xs font-mono uppercase tracking-wider">العنوان</label>
                   <input type="text" value={editForm.address} onChange={e => setEditForm(p => ({ ...p, address: e.target.value }))}
-                    className="bg-white/[0.06] border border-white/10 rounded-xl px-4 py-2.5 text-white text-sm outline-none w-full focus:border-[#63A59F]/50 transition-colors" />
+                    className="bg-white/[0.06] border border-white/10 rounded-xl px-4 py-2.5 text-white text-sm outline-none w-full focus:border-[var(--bsmc-gold)]/50 transition-colors" />
                 </div>
 
                 <div className="pt-4 border-t border-white/[0.06]">
@@ -800,17 +800,17 @@ export default function EmployeePortalPage() {
                     <div className="space-y-1.5">
                       <label className="text-white/40 text-xs font-mono uppercase tracking-wider">الاسم</label>
                       <input type="text" value={editForm.emergencyName} onChange={e => setEditForm(p => ({ ...p, emergencyName: e.target.value }))}
-                        className="bg-white/[0.06] border border-white/10 rounded-xl px-4 py-2.5 text-white text-sm outline-none w-full focus:border-[#63A59F]/50 transition-colors" />
+                        className="bg-white/[0.06] border border-white/10 rounded-xl px-4 py-2.5 text-white text-sm outline-none w-full focus:border-[var(--bsmc-gold)]/50 transition-colors" />
                     </div>
                     <div className="space-y-1.5">
                       <label className="text-white/40 text-xs font-mono uppercase tracking-wider">رقم الهاتف</label>
                       <input type="tel" value={editForm.emergencyPhone} onChange={e => setEditForm(p => ({ ...p, emergencyPhone: e.target.value }))}
-                        className="bg-white/[0.06] border border-white/10 rounded-xl px-4 py-2.5 text-white text-sm outline-none w-full focus:border-[#63A59F]/50 transition-colors" dir="ltr" />
+                        className="bg-white/[0.06] border border-white/10 rounded-xl px-4 py-2.5 text-white text-sm outline-none w-full focus:border-[var(--bsmc-gold)]/50 transition-colors" dir="ltr" />
                     </div>
                     <div className="space-y-1.5">
                       <label className="text-white/40 text-xs font-mono uppercase tracking-wider">صلة القرابة</label>
                       <input type="text" value={editForm.emergencyRelation} onChange={e => setEditForm(p => ({ ...p, emergencyRelation: e.target.value }))}
-                        className="bg-white/[0.06] border border-white/10 rounded-xl px-4 py-2.5 text-white text-sm outline-none w-full focus:border-[#63A59F]/50 transition-colors" />
+                        className="bg-white/[0.06] border border-white/10 rounded-xl px-4 py-2.5 text-white text-sm outline-none w-full focus:border-[var(--bsmc-gold)]/50 transition-colors" />
                     </div>
                   </div>
                 </div>
@@ -821,7 +821,7 @@ export default function EmployeePortalPage() {
                   </div>
                 )}
                 <button type="submit" disabled={editSaving}
-                  className="w-full bg-[#63A59F] text-black font-bold rounded-xl py-3 text-sm hover:bg-[#7ABFB9] transition-colors disabled:opacity-50">
+                  className="w-full bg-[var(--bsmc-gold)] text-black font-bold rounded-xl py-3 text-sm hover:bg-[#7ABFB9] transition-colors disabled:opacity-50">
                   {editSaving ? 'جار الحفظ...' : 'حفظ التغييرات'}
                 </button>
               </form>

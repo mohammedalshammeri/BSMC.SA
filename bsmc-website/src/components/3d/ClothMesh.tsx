@@ -1,4 +1,4 @@
-'use client'
+﻿'use client'
 
 /**
  * ClothMesh — GPU cloth / fluid simulation rendered on a PlaneGeometry.
@@ -59,7 +59,7 @@ const vertexShader = /* glsl */`
 
 const fragmentShader = /* glsl */`
   uniform vec3  uColorA;  // deep teal  #103D47
-  uniform vec3  uColorB;  // light teal #63A59F
+  uniform vec3  uColorB;  // light teal var(--bsmc-gold)
   uniform float uScroll;
 
   varying vec2  vUv;
@@ -93,7 +93,7 @@ export default function ClothMesh() {
     uMouse:  { value: new THREE.Vector2(0, 0) },
     uScroll: { value: 0 },
     uColorA: { value: new THREE.Color('#103D47') },
-    uColorB: { value: new THREE.Color('#63A59F') },
+    uColorB: { value: new THREE.Color('var(--bsmc-gold)') },
   }), [])
 
   useFrame(({ clock }) => {

@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import { cn } from '@/lib/utils'
+import { deleteAdminItem, upsertAdminItem } from '@/lib/adminDataClient'
 
 /* ── Types ──────────────────────────────────────────────── */
 type LeaveType = 'annual' | 'sick' | 'emergency' | 'maternity' | 'paternity' | 'unpaid' | 'other'
@@ -64,12 +65,6 @@ export default function LeavesPage() {
 
   useEffect(() => { load() }, [load])
 
-  const saveData = async (list: Leave[]) => {
-    await fetch('/api/admin/data?section=hr_leaves', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(list),
-    })
-  }
-
   const filtered = useMemo(() => leaves.filter(l => {
     if (statusFilter !== 'all' && l.status !== statusFilter) return false
     if (typeFilter !== 'all' && l.type !== typeFilter) return false
@@ -98,28 +93,31 @@ export default function LeavesPage() {
 
   const handleSubmit = async (ev: React.FormEvent) => {
     ev.preventDefault(); setSaving(true)
-    const emp = employees.find(e => e.id === form.employeeId)
-    const days = calcDays(form.startDate, form.endDate)
-    if (editLeave) {
-      const updated = leaves.map(l => l.id === editLeave.id ? { ...l, ...form, days, employeeName: emp?.name ?? '' } : l)
-      await saveData(updated); setLeaves(updated)
-    } else {
-      const newLeave: Leave = { ...form, id: Date.now().toString(), employeeName: emp?.name ?? '', days, status: 'pending', approvedBy: '', approvedAt: '', createdAt: new Date().toISOString() }
-      const updated = [...leaves, newLeave]
-      await saveData(updated); setLeaves(updated)
+    try {
+      const emp = employees.find(e => e.id === form.employeeId)
+      const days = calcDays(form.startDate, form.endDate)
+      const item: Leave = editLeave
+        ? { ...editLeave, ...form, days, employeeName: emp?.name ?? '' }
+        : { ...form, id: Date.now().toString(), employeeName: emp?.name ?? '', days, status: 'pending', approvedBy: '', approvedAt: '', createdAt: new Date().toISOString() }
+      const saved = await upsertAdminItem('hr_leaves', item)
+      setLeaves(prev => editLeave ? prev.map(l => l.id === saved.id ? saved : l) : [...prev, saved])
+      setShowModal(false)
+    } finally {
+      setSaving(false)
     }
-    setSaving(false); setShowModal(false)
   }
 
   const updateStatus = async (id: string, status: LeaveStatus) => {
-    const updated = leaves.map(l => l.id === id ? { ...l, status, approvedAt: new Date().toISOString(), approvedBy: 'المدير' } : l)
-    await saveData(updated); setLeaves(updated)
+    const current = leaves.find(l => l.id === id)
+    if (!current) return
+    const saved = await upsertAdminItem('hr_leaves', { ...current, status, approvedAt: new Date().toISOString(), approvedBy: 'المدير' })
+    setLeaves(prev => prev.map(l => l.id === id ? saved : l))
   }
 
   const deleteLeave = async (id: string) => {
     if (!confirm('هل تريد حذف طلب الإجازة؟')) return
-    const updated = leaves.filter(l => l.id !== id)
-    await saveData(updated); setLeaves(updated)
+    await deleteAdminItem('hr_leaves', id)
+    setLeaves(prev => prev.filter(l => l.id !== id))
   }
 
   const stats = useMemo(() => ({
@@ -239,7 +237,7 @@ export default function LeavesPage() {
 
       {/* Balance Modal */}
       {showBalance && (
-        <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-start justify-center px-4 overflow-y-auto py-8">
+        <div className="fixed inset-0 bg-white/70 backdrop-blur-sm z-50 flex items-start justify-center px-4 overflow-y-auto py-8">
           <div className="bg-[#181824] border border-white/[0.12] rounded-2xl w-full max-w-2xl shadow-2xl" dir="rtl">
             <div className="flex justify-between items-center p-6 border-b border-white/[0.06]">
               <h2 className="text-white font-bold">رصيد الإجازات — {new Date().getFullYear()}</h2>
@@ -279,7 +277,7 @@ export default function LeavesPage() {
 
       {/* Add/Edit Modal */}
       {showModal && (
-        <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center px-4">
+        <div className="fixed inset-0 bg-white/70 backdrop-blur-sm z-50 flex items-center justify-center px-4">
           <div className="bg-[#181824] border border-white/[0.12] rounded-2xl w-full max-w-md p-6" dir="rtl">
             <div className="flex justify-between items-center mb-5">
               <h2 className="text-white font-bold">{editLeave ? 'تعديل طلب الإجازة' : 'طلب إجازة جديد'}</h2>

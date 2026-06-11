@@ -1,4 +1,4 @@
-'use client'
+﻿'use client'
 
 import { useRef, useMemo } from 'react'
 import { Canvas, useFrame } from '@react-three/fiber'
@@ -35,8 +35,8 @@ function BSMCGeometry() {
   }), [])
 
   const accentMat = useMemo(() => new THREE.MeshStandardMaterial({
-    color: '#63A59F', metalness: 0.5, roughness: 0.3, transparent: true, opacity: 0.85,
-    emissive: new THREE.Color('#63A59F'), emissiveIntensity: 0.12,
+    color: '#C9A95C', metalness: 0.5, roughness: 0.3, transparent: true, opacity: 0.85,
+    emissive: new THREE.Color('#C9A95C'), emissiveIntensity: 0.12,
   }), [])
 
   useFrame(({ clock }) => {
@@ -102,7 +102,7 @@ function ParticleField() {
       <bufferGeometry>
         <bufferAttribute attach="attributes-position" args={[positions, 3]} />
       </bufferGeometry>
-      <pointsMaterial size={0.035} color="#63A59F" transparent opacity={0.4} sizeAttenuation depthWrite={false} />
+      <pointsMaterial size={0.035} color="#C9A95C" transparent opacity={0.4} sizeAttenuation depthWrite={false} />
     </points>
   )
 }
@@ -119,7 +119,7 @@ export default function HeroScene() {
       frameloop="always"
     >
       <ambientLight intensity={0.35} />
-      <pointLight position={[4, 5, 5]}  intensity={1.4} color="#63A59F" />
+      <pointLight position={[4, 5, 5]}  intensity={1.4} color="#C9A95C" />
       <pointLight position={[-4, -4, -4]} intensity={0.4} color="#103D47" />
       <directionalLight position={[0, 8, 4]} intensity={0.7} />
 

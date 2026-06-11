@@ -1,4 +1,4 @@
-'use client'
+﻿'use client'
 
 import { useEffect, useRef, useState } from 'react'
 import { gsap } from 'gsap'
@@ -77,7 +77,7 @@ export default function FloatingCTA() {
       <Link
         ref={btnRef}
         href="/contact"
-        className="pointer-events-auto w-20 h-20 bg-[#63A59F] text-black rounded-full flex items-center justify-center font-mono text-xs uppercase tracking-widest hover:scale-110 hover:bg-white transition-colors"
+        className="pointer-events-auto w-20 h-20 bg-[var(--bsmc-gold)] text-black rounded-full flex items-center justify-center font-mono text-xs uppercase tracking-widest hover:scale-110 hover:bg-white transition-colors"
         style={{ scale: 0, opacity: 0, willChange: 'transform' }}
         data-cursor-text={isRTL ? "ابنِ إرثك" : "Let's Talk"}
       >

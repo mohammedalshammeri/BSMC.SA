@@ -1,35 +1,19 @@
 import { NextResponse } from 'next/server'
-import { readFileSync } from 'fs'
-import { join } from 'path'
 import { requireAuth } from '@/lib/requireAuth'
-import { createNotification } from '@/lib/notifications'
-import type { Notification } from '@/lib/notifications'
+import { createNotification, getNotifications } from '@/lib/notifications'
+import { getData } from '@/lib/db'
 
 type Contract = {
   id: string; number: string; clientName: string
   endDate: string; status: string
 }
 
-function readContracts(): Contract[] {
-  try {
-    const raw = readFileSync(join(process.cwd(), 'public', 'data', 'finance_contracts.json'), 'utf-8').trim()
-    return raw ? JSON.parse(raw) : []
-  } catch { return [] }
-}
-
-function readNotifs(): Notification[] {
-  try {
-    const raw = readFileSync(join(process.cwd(), 'public', 'data', 'notifications.json'), 'utf-8').trim()
-    return raw ? JSON.parse(raw) : []
-  } catch { return [] }
-}
-
 export async function GET() {
   const auth = await requireAuth('finance_contracts')
   if (auth.error) return auth.error
 
-  const contracts = readContracts()
-  const existingNotifs = readNotifs()
+  const contracts = await getData('finance_contracts') as Contract[]
+  const existingNotifs = await getNotifications()
   const today = new Date()
   today.setHours(0, 0, 0, 0)
   const in30 = new Date(today); in30.setDate(in30.getDate() + 30)
@@ -57,7 +41,8 @@ export async function GET() {
     const end = new Date(contract.endDate)
     const days = Math.ceil((end.getTime() - today.getTime()) / (1000 * 60 * 60 * 24))
 
-    createNotification({
+    await createNotification({
+      id: `expiry_contract_${contract.id}_${contract.endDate}`,
       icon: days <= 7 ? '🔴' : '⚠️',
       title: `عقد ${contract.clientName} ينتهي خلال ${days} يوم`,
       body: `${contract.number} · تاريخ الانتهاء: ${contract.endDate}`,

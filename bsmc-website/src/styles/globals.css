@@ -1,40 +1,99 @@
 @import "tailwindcss";
 
 /* =============================================
-   BSMC Design System — Tailwind v4 CSS Tokens
+   BSMC Premium Design System — Tailwind v4
+   Senior Front-End Redesign — Official Brand
    ============================================= */
 
-@theme {
-  /* Elegant Corporate Tech Theme */
-  --color-bg:              #0A0A0C; /* Deep Space Gray */
-  --color-surface:         #121215; /* Elevated Surface */
-  --color-surface-hover:   #1A1A1F;
-  --color-brand-accent:    #63A59F; /* BSMC Teal — Official Brand Color */
-  --color-brand-accent-glow: rgba(99, 165, 159, 0.15);
-  --color-text-main:       #FAFAFA; /* Crisp White */
-  --color-text-muted:      #A1A1AA; /* Soft Gray */
-  --color-brand-gray:      #b4b4b4;
-  --color-brand-black:     #000000;
-  --color-brand-white:     #ffffff;
-  --color-brand-dark-80:   rgba(6,14,12,0.8);
-  --color-brand-dark-60:   rgba(6,14,12,0.6);
-  --color-brand-accent-20: rgba(99,165,159,0.2);
+:root {
+  --bsmc-deep-teal: #0D3A47;
+  --bsmc-modern-teal: #6AA7A3;
+  --bsmc-soft-teal: #D1E1E3;
+  --bsmc-charcoal: #1E2D33;
+  --bsmc-gold: #C9A95C;
+  --bsmc-ivory: #FFFFFF;
+  --bsmc-ink: #0D3A47;
+  --bsmc-white: #FFFFFF;
 
-  /* Typography */
-  --font-display:  var(--font-geist-sans), 'Century Gothic', 'Futura', sans-serif;
+  --background: #FFFFFF;
+  --foreground: #1E2D33;
+
+  --primary: #0D3A47;
+  --primary-foreground: #FFFFFF;
+
+  --secondary: #6AA7A3;
+  --secondary-foreground: #FFFFFF;
+
+  --muted: #D1E1E3;
+  --muted-foreground: #1E2D33;
+
+  --accent: #C9A95C;
+  --accent-foreground: #0D3A47;
+
+  --border: #D1E1E3;
+  --card: #FFFFFF;
+  --card-foreground: #1E2D33;
+}
+
+@theme {
+  /* ── Core Brand Palette ── */
+  --color-bg:              var(--background);
+  --color-surface:         var(--card);
+  --color-surface-2:       #FAFAFA;
+  --color-surface-hover:   var(--bsmc-soft-teal);
+
+  --color-primary:         var(--primary);
+  --color-secondary:       var(--secondary);
+  --color-deep-teal:       var(--bsmc-deep-teal);
+  --color-modern-teal:     var(--bsmc-modern-teal);
+  --color-soft-teal:       var(--bsmc-soft-teal);
+  --color-charcoal:        var(--bsmc-charcoal);
+  --color-gold:            var(--bsmc-gold);
+  --color-white:           var(--bsmc-white);
+
+  /* ── Gold Accent System ── */
+  --color-accent:          var(--accent);
+  --color-accent-dark:     #A58A46;
+  --color-accent-light:    #DCC486;
+  --color-accent-glow:     rgba(201,169,92,0.12);
+  --color-accent-20:       rgba(201,169,92,0.20);
+  --color-accent-10:       rgba(201,169,92,0.10);
+  --color-accent-5:        rgba(201,169,92,0.05);
+
+  /* ── Legacy alias — keeps old code compiling but mapped to new colors ── */
+  --color-brand-accent:       var(--accent);
+  --color-brand-accent-glow:  rgba(201,169,92,0.12);
+  --color-brand-accent-20:    rgba(201,169,92,0.20);
+
+  /* ── Text ── */
+  --color-text-main:       var(--foreground);
+  --color-text-muted:      #5B7B83;
+  --color-text-dim:        #8CABB3;
+  --color-brand-white:     var(--bsmc-white);
+  --color-brand-black:     var(--bsmc-charcoal);
+  --color-brand-gray:      var(--bsmc-soft-teal);
+
+  /* ── Borders ── */
+  --color-border:          var(--border);
+  --color-border-strong:   #B8D0D3;
+  --color-border-gold:     rgba(201,169,92,0.3);
+
+  /* ── Typography ── */
+  --font-display:  var(--font-montserrat), 'Montserrat', sans-serif;
   --font-arabic:   var(--font-noto-arabic), 'Noto Sans Arabic', sans-serif;
+  --font-arabic-heading: var(--font-noto-kufi-arabic), 'Noto Kufi Arabic', sans-serif;
   --font-mono:     var(--font-geist-mono), 'JetBrains Mono', monospace;
 
-  /* Fluid font sizes — pushed larger */
-  --text-display-2xl: clamp(4rem, 13vw, 16rem);
-  --text-display-xl:  clamp(3rem,  9vw, 12rem);
-  --text-display-lg:  clamp(2rem,  5vw,  7rem);
+  /* ── Fluid Display Sizes ── */
+  --text-display-2xl: clamp(4rem,  13vw, 16rem);
+  --text-display-xl:  clamp(3rem,   9vw, 12rem);
+  --text-display-lg:  clamp(2rem,   5vw,  7rem);
   --text-display-md:  clamp(1.5rem, 3vw,  4rem);
 
-  /* Spacing */
+  /* ── Spacing ── */
   --spacing-section: clamp(6rem, 12vh, 12rem);
 
-  /* Easing */
+  /* ── Easing ── */
   --ease-out-expo:    cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in-out-expo: cubic-bezier(0.87, 0, 0.13, 1);
   --ease-out-quart:   cubic-bezier(0.25, 1, 0.5, 1);
@@ -57,11 +116,16 @@ html {
 }
 
 body {
-  background-color: var(--color-bg);
-  color: var(--color-brand-white);
+  background: var(--bsmc-white);
+  color: var(--color-text-main);
   font-family: var(--font-display);
   overflow-x: hidden;
   cursor: none; /* Custom cursor takes over */
+}
+
+main {
+  position: relative;
+  isolation: isolate;
 }
 
 /* RTL body */
@@ -80,8 +144,8 @@ body {
    ============================================= */
 
 ::selection {
-  background-color: var(--color-brand-accent);
-  color: var(--color-brand-dark);
+  background-color: var(--color-accent);
+  color: var(--color-bg);
 }
 
 /* =============================================
@@ -95,7 +159,7 @@ body {
   background: var(--color-bg);
 }
 ::-webkit-scrollbar-thumb {
-  background: var(--color-brand-accent);
+  background: var(--color-accent);
   border-radius: 2px;
 }
 
@@ -140,6 +204,21 @@ body {
 .section-padding {
   padding-top: var(--spacing-section);
   padding-bottom: var(--spacing-section);
+}
+
+.section-padding,
+section {
+  position: relative;
+}
+
+.section-padding::before {
+  content: '';
+  position: absolute;
+  inset-inline: clamp(1rem, 4vw, 4rem);
+  top: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(13,58,71,0.10), rgba(201,169,92,0.22), transparent);
+  pointer-events: none;
 }
 
 /* Consistent thin separator line */
@@ -199,7 +278,7 @@ html.lenis, html.lenis body {
 .hero-ambient::before {
   width: 65vw;
   height: 65vw;
-  background: radial-gradient(circle, rgba(16,61,71,0.55) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(90,70,30,0.40) 0%, transparent 70%);
   top: -20%;
   right: -15%;
   animation-delay: 0s;
@@ -208,7 +287,7 @@ html.lenis, html.lenis body {
 .hero-ambient::after {
   width: 55vw;
   height: 55vw;
-  background: radial-gradient(circle, rgba(99,165,159,0.18) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(201,169,110,0.12) 0%, transparent 70%);
   bottom: -20%;
   left: -10%;
   animation-delay: -9s;
@@ -221,7 +300,7 @@ html.lenis, html.lenis body {
 }
 
 @keyframes ambientDrift {
-  0%   { transform: translate(0, 0) scale(1); }
+  0%   { transform: translate(0, 60) scale(1); }
   33%  { transform: translate(3%, 4%) scale(1.06); }
   66%  { transform: translate(-2%, 2%) scale(0.97); }
   100% { transform: translate(0, 0) scale(1); }
@@ -243,7 +322,7 @@ html.lenis, html.lenis body {
   left: -2px;
   width: 1px;
   height: 100%;
-  background: linear-gradient(to bottom, transparent, rgba(99,165,159,0.18), transparent);
+  background: linear-gradient(to bottom, transparent, rgba(201,169,110,0.15), transparent);
   animation: scanMove 12s linear infinite;
 }
 
@@ -441,9 +520,570 @@ html.lenis, html.lenis body {
 /* Custom scrollbar for chat */
 .awatif-scrollbar::-webkit-scrollbar { width: 4px; }
 .awatif-scrollbar::-webkit-scrollbar-track { background: transparent; }
-.awatif-scrollbar::-webkit-scrollbar-thumb { background: rgba(99, 165, 159, 0.15); border-radius: 10px; }
-.awatif-scrollbar::-webkit-scrollbar-thumb:hover { background: rgba(99, 165, 159, 0.3); }
+.awatif-scrollbar::-webkit-scrollbar-thumb { background: rgba(201, 169, 110, 0.18); border-radius: 10px; }
+.awatif-scrollbar::-webkit-scrollbar-thumb:hover { background: rgba(201, 169, 110, 0.35); }
 
 .awatif-scrollbar-x::-webkit-scrollbar { height: 3px; }
 .awatif-scrollbar-x::-webkit-scrollbar-track { background: transparent; }
-.awatif-scrollbar-x::-webkit-scrollbar-thumb { background: rgba(99, 165, 159, 0.1); border-radius: 10px; }
+.awatif-scrollbar-x::-webkit-scrollbar-thumb { background: rgba(201, 169, 110, 0.12); border-radius: 10px; }
+
+/* =============================================
+   BSMC Premium UI Tokens — Button & Card System
+   ============================================= */
+
+/* Primary button (replaces btn-gold) */
+.btn-gold,
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.875rem 2rem;
+  background: var(--bsmc-deep-teal);
+  color: var(--bsmc-white);
+  font-weight: 700;
+  font-size: 0.8125rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border-radius: 1rem;
+  border: 1px solid rgba(255,255,255,0.08);
+  box-shadow: 0 12px 24px rgba(13,58,71,0.12);
+  transition: background 0.3s var(--ease-out-quart), box-shadow 0.3s ease, transform 0.25s ease;
+  will-change: transform;
+}
+.btn-gold:hover, .btn-primary:hover {
+  background: var(--bsmc-modern-teal);
+  color: var(--bsmc-white);
+  transform: translateY(-2px);
+}
+
+/* Secondary Button */
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.875rem 2rem;
+  background: var(--bsmc-modern-teal);
+  color: var(--bsmc-white);
+  font-weight: 700;
+  font-size: 0.8125rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border-radius: 1rem;
+  border: 1px solid rgba(255,255,255,0.1);
+  box-shadow: 0 12px 24px rgba(106,167,163,0.14);
+  transition: background 0.3s var(--ease-out-quart), transform 0.25s ease;
+  will-change: transform;
+}
+.btn-secondary:hover {
+  background: var(--bsmc-deep-teal);
+  transform: translateY(-1px);
+}
+
+/* Outline button (replaces btn-ghost) */
+.btn-ghost,
+.btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.875rem 2rem;
+  background: transparent;
+  color: var(--bsmc-deep-teal);
+  font-weight: 600;
+  font-size: 0.8125rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border-radius: 1rem;
+  border: 1px solid rgba(6,42,52,0.18);
+  transition: background 0.3s ease, border-color 0.3s ease, color 0.3s ease, transform 0.25s ease;
+  will-change: transform;
+}
+.btn-ghost:hover, .btn-outline:hover {
+  background: var(--bsmc-soft-teal);
+  color: var(--bsmc-deep-teal);
+  transform: translateY(-1px);
+}
+
+/* Section label — small tag above headings */
+.section-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: var(--bsmc-deep-teal);
+}
+.section-label::before {
+  content: '';
+  display: block;
+  width: 20px;
+  height: 1px;
+  background: var(--bsmc-deep-teal);
+  opacity: 0.6;
+}
+
+/* Premium glass card */
+.card-glass {
+  background: linear-gradient(180deg, rgba(255,255,255,0.92), rgba(255,255,255,0.74));
+  border: 1px solid rgba(6,42,52,0.10);
+  border-radius: 1.75rem;
+  backdrop-filter: blur(18px);
+  transition: border-color 0.35s ease, background 0.35s ease, box-shadow 0.35s ease;
+  box-shadow: 0 18px 48px rgba(13,58,71,0.06);
+}
+.card-glass:hover {
+  border-color: rgba(85,183,173,0.38);
+  box-shadow: 0 24px 60px rgba(13,58,71,0.08);
+}
+
+/* Gold rule divider */
+.rule-gold {
+  width: 40px;
+  height: 2px;
+  background: linear-gradient(90deg, var(--bsmc-gold), transparent);
+  border-radius: 1px;
+}
+
+/* Animated underline on links */
+.link-underline {
+  position: relative;
+}
+.link-underline::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  width: 0;
+  height: 1px;
+  background: var(--bsmc-modern-teal);
+  transition: width 0.4s var(--ease-out-expo);
+}
+.link-underline:hover::after { width: 100%; }
+[dir="rtl"] .link-underline::after { left: auto; right: 0; }
+
+/* ── gradient text utility (Gold Accent) ── */
+.text-gradient-gold {
+  background: linear-gradient(135deg, #f4deb0 0%, var(--bsmc-gold) 45%, #a58a46 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* ── subtle dot-grid background ── */
+.bg-dot-grid {
+  background-image: radial-gradient(rgba(216,184,102,0.14) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+/* ── thin gold horizontal rule ── */
+.border-gold { border-color: var(--color-border-gold); }
+.border-subtle { border-color: var(--color-border); }
+
+/* =============================================
+   UI Components: Buttons, Inputs, Fields, Grids
+   ============================================= */
+
+/* ── Buttons ── */
+.btn-primary {
+  @apply inline-flex items-center justify-center rounded-xl font-bold transition-all duration-300;
+  background: var(--bsmc-deep-teal);
+  color: var(--bsmc-white);
+  box-shadow: 0 12px 24px rgba(13,58,71,0.12);
+}
+.btn-primary:hover {
+  background: var(--bsmc-modern-teal);
+  color: var(--bsmc-white);
+  transform: translateY(-2px);
+  box-shadow: 0 14px 28px -12px rgba(106, 167, 163, 0.45);
+}
+
+.btn-secondary {
+  @apply inline-flex items-center justify-center rounded-xl font-bold transition-all duration-300;
+  background-color: var(--bsmc-modern-teal);
+  color: var(--bsmc-white);
+}
+.btn-secondary:hover {
+  background-color: var(--bsmc-deep-teal);
+  transform: translateY(-2px);
+}
+
+.btn-outline {
+  @apply inline-flex items-center justify-center rounded-xl font-bold transition-all duration-300 border-2;
+  border-color: rgba(13, 58, 71, 0.2);
+  color: var(--bsmc-deep-teal);
+  background-color: transparent;
+}
+.btn-outline:hover {
+  border-color: var(--bsmc-deep-teal);
+  background-color: rgba(13, 58, 71, 0.05);
+}
+
+.btn-gold {
+  @apply inline-flex items-center justify-center rounded-xl font-bold transition-all duration-300;
+  background: var(--bsmc-gold);
+  color: var(--bsmc-ink);
+  box-shadow: 0 12px 24px -12px rgba(201, 169, 92, 0.35);
+}
+.btn-gold:hover {
+  background: #A58A46;
+  color: var(--bsmc-ink);
+  box-shadow: 0 10px 20px -10px rgba(201, 169, 92, 0.5);
+}
+
+/* ── Form Inputs & Fields ── */
+.input-field {
+  @apply w-full px-5 py-4 rounded-xl bg-white border border-[var(--bsmc-soft-teal)] text-[var(--bsmc-charcoal)] placeholder:text-[var(--bsmc-charcoal)]/40 transition-all duration-200 outline-none;
+}
+.input-field:focus {
+  @apply border-[var(--bsmc-modern-teal)] ring-4 ring-[var(--bsmc-modern-teal)]/10;
+}
+.input-field:hover {
+  @apply border-[var(--bsmc-modern-teal)]/50;
+}
+
+.textarea-field {
+  @apply w-full px-5 py-4 rounded-xl bg-white border border-[var(--bsmc-soft-teal)] text-[var(--bsmc-charcoal)] placeholder:text-[var(--bsmc-charcoal)]/40 transition-all duration-200 outline-none resize-none align-top;
+  min-height: 140px;
+}
+.textarea-field:focus {
+  @apply border-[var(--bsmc-modern-teal)] ring-4 ring-[var(--bsmc-modern-teal)]/10;
+}
+.textarea-field:hover {
+  @apply border-[var(--bsmc-modern-teal)]/50;
+}
+
+.form-label {
+  @apply block text-sm font-bold text-[var(--bsmc-deep-teal)] mb-2;
+}
+
+/* ── Standard Grids ── */
+.grid-app {
+  @apply grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8;
+}
+.grid-cards {
+  @apply grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6;
+}
+
+/* ── Layout Alignments & Panels ── */
+.panel-card {
+  @apply border rounded-2xl p-6 md:p-8 transition-all duration-300;
+  background: linear-gradient(180deg, rgba(255,255,255,0.94), rgba(255,255,255,0.78));
+  border-color: rgba(6,42,52,0.10);
+  box-shadow: 0 18px 48px rgba(13,58,71,0.06);
+}
+.panel-card:hover {
+  @apply shadow-md shadow-[var(--bsmc-modern-teal)]/5;
+  border-color: rgba(85,183,173,0.45);
+}
+
+/* =============================================
+   BSMC 2026 Premium Surface System
+   ============================================= */
+
+.bsmc-premium-bg {
+  background:
+    radial-gradient(circle at 10% 5%, rgba(106,167,163,0.12), transparent 26rem),
+    radial-gradient(circle at 85% 12%, rgba(201,169,92,0.07), transparent 24rem),
+    linear-gradient(180deg, #ffffff 0%, #ffffff 58%, rgba(209,225,227,0.26) 100%);
+}
+
+.bsmc-dark-bg {
+  background:
+    radial-gradient(circle at 14% 0%, rgba(106,167,163,0.22), transparent 30rem),
+    radial-gradient(circle at 82% 6%, rgba(201,169,92,0.10), transparent 28rem),
+    linear-gradient(135deg, var(--bsmc-deep-teal) 0%, var(--bsmc-deep-teal) 62%, #124D5D 100%);
+}
+
+.bsmc-hero-shell {
+  position: relative;
+  overflow: hidden;
+  border-bottom: 1px solid rgba(209,225,227,0.8);
+}
+
+.bsmc-hero-shell::before,
+.bsmc-hero-shell::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  border-radius: 999px;
+}
+
+.bsmc-hero-shell::before {
+  width: 44rem;
+  height: 44rem;
+  inset-block-start: -18rem;
+  inset-inline-end: -12rem;
+  background: radial-gradient(circle, rgba(201,169,92,0.10), transparent 68%);
+  filter: blur(18px);
+}
+
+.bsmc-hero-shell::after {
+  width: 30rem;
+  height: 30rem;
+  inset-block-end: -16rem;
+  inset-inline-start: -10rem;
+  background: radial-gradient(circle, rgba(106,167,163,0.18), transparent 70%);
+  filter: blur(20px);
+}
+
+.bsmc-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  color: var(--bsmc-gold);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+}
+
+.bsmc-kicker::before {
+  content: '';
+  width: 28px;
+  height: 1px;
+  background: linear-gradient(90deg, var(--bsmc-gold), transparent);
+}
+
+.bsmc-title-gradient {
+  color: transparent;
+  background: linear-gradient(180deg, #ffffff 18%, #F6E7B4 52%, rgba(255,255,255,0.52) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+.bsmc-light-title-gradient {
+  color: transparent;
+  background: linear-gradient(135deg, var(--bsmc-deep-teal) 0%, var(--bsmc-deep-teal) 55%, var(--bsmc-modern-teal) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+.bsmc-card {
+  background: linear-gradient(180deg, rgba(255,255,255,0.95), rgba(255,255,255,0.78));
+  border: 1px solid rgba(6,42,52,0.10);
+  border-radius: 1.75rem;
+  box-shadow: 0 18px 48px rgba(13,58,71,0.06);
+  backdrop-filter: blur(18px);
+}
+
+.bsmc-dark-card {
+  background: linear-gradient(180deg, rgba(255,255,255,0.08), rgba(255,255,255,0.035));
+  border: 1px solid rgba(255,255,255,0.10);
+  border-radius: 1.75rem;
+  box-shadow: 0 24px 90px rgba(0,0,0,0.24);
+  backdrop-filter: blur(18px);
+}
+
+.no-scrollbar,
+.hide-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar,
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@media (hover: none), (pointer: coarse) {
+  body { cursor: auto; }
+  .cursor-dot,
+  .cursor-ring { display: none !important; }
+}
+
+/* =============================================
+   RTL / LTR alignment fixes — Form Fields & Buttons
+   ============================================= */
+
+/* Inputs / Textareas honour direction automatically when an explicit dir
+   isn't set. Force correct alignment + placeholder direction in RTL. */
+[dir="rtl"] .input-field,
+[dir="rtl"] .textarea-field,
+[dir="rtl"] input[type="text"],
+[dir="rtl"] input[type="email"],
+[dir="rtl"] input[type="tel"],
+[dir="rtl"] input[type="search"],
+[dir="rtl"] input[type="number"],
+[dir="rtl"] input[type="url"],
+[dir="rtl"] textarea {
+  text-align: right;
+  direction: rtl;
+}
+
+[dir="ltr"] .input-field,
+[dir="ltr"] .textarea-field {
+  text-align: left;
+  direction: ltr;
+}
+
+/* Placeholder direction */
+[dir="rtl"] .input-field::placeholder,
+[dir="rtl"] .textarea-field::placeholder,
+[dir="rtl"] input::placeholder,
+[dir="rtl"] textarea::placeholder {
+  text-align: right;
+  direction: rtl;
+  font-family: var(--font-arabic);
+}
+
+/* Selects: ensure caret room on the correct side (logical padding) */
+[dir="rtl"] select.input-field {
+  text-align: right;
+  background-position: left 1rem center;
+  padding-inline-end: 1.25rem;
+  padding-inline-start: 2.5rem;
+}
+[dir="ltr"] select.input-field {
+  background-position: right 1rem center;
+  padding-inline-start: 1.25rem;
+  padding-inline-end: 2.5rem;
+}
+
+/* Phone / email inputs should stay LTR even inside RTL forms.
+   Add class="bidi-ltr" on those fields. */
+.bidi-ltr {
+  direction: ltr !important;
+  text-align: left !important;
+  unicode-bidi: plaintext;
+}
+[dir="rtl"] .bidi-ltr {
+  text-align: right !important; /* visually align to start in RTL */
+}
+
+/* Buttons inside RTL: keep arrow icons mirrored */
+[dir="rtl"] .btn-primary svg.arrow-icon,
+[dir="rtl"] .btn-secondary svg.arrow-icon,
+[dir="rtl"] .btn-outline svg.arrow-icon {
+  transform: scaleX(-1);
+}
+
+/* Label alignment helper */
+[dir="rtl"] .form-label { text-align: right; }
+[dir="ltr"] .form-label { text-align: left; }
+
+/* =============================================
+   Tailwind logical-margin helpers (ms-/me-)
+   used by buttons with arrows
+   ============================================= */
+.ms-1 { margin-inline-start: 0.25rem; }
+.ms-2 { margin-inline-start: 0.5rem; }
+.ms-3 { margin-inline-start: 0.75rem; }
+.me-1 { margin-inline-end:   0.25rem; }
+.me-2 { margin-inline-end:   0.5rem; }
+.me-3 { margin-inline-end:   0.75rem; }
+
+/* RTL utility: mirror a single element (for chevrons / arrows) */
+.rtl\:rotate-180 { /* fallback if Tailwind variant not configured */ }
+[dir="rtl"] .rtl\:rotate-180 { transform: rotate(180deg); }
+[dir="rtl"] .rtl\:scale-x-flip { transform: scaleX(-1); }
+
+/* =============================================
+   Lusion-style helpers
+   ============================================= */
+
+/* Big number/letter spacing reset for marquees */
+.bsmc-tight  { letter-spacing: -0.04em; }
+.bsmc-tighter { letter-spacing: -0.055em; }
+
+/* Removed default body cursor: none on touch devices already; ensure
+   buttons stay tappable comfortably on mobile. */
+button, a, [role="button"] {
+  -webkit-tap-highlight-color: transparent;
+}
+
+
+/* =============================================
+   BSMC Work Showreel
+   ============================================= */
+
+.work-showreel-page {
+  direction: rtl;
+}
+
+.work-showreel-shell {
+  position: relative;
+  isolation: isolate;
+}
+
+.work-showreel-shell::before {
+  content: "";
+  position: absolute;
+  inset: -30%;
+  z-index: -1;
+  background:
+    radial-gradient(circle at 74% 18%, rgba(212, 175, 55, 0.2), transparent 30%),
+    radial-gradient(circle at 18% 86%, rgba(255, 255, 255, 0.12), transparent 26%);
+  pointer-events: none;
+}
+
+.work-showreel-visual {
+  background: #000000;
+  aspect-ratio: 1 / 1;
+  width: 100%;
+  max-width: min(100%, 44rem);
+}
+
+.work-showreel-visual > .work-showreel-slide {
+  inset: 1rem;
+  border-radius: 1.35rem;
+  overflow: hidden;
+}
+
+.work-showreel-slide {
+  opacity: 0;
+  transform: scale(1.06);
+  transition:
+    opacity 650ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 1100ms cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
+}
+
+.work-showreel-slide.is-active {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.work-showreel-slide img {
+  filter: saturate(0.94) contrast(1.06);
+}
+
+.work-showreel-menu {
+  min-height: auto;
+}
+
+.work-showreel-item {
+  position: relative;
+  overflow: hidden;
+}
+
+.work-showreel-item::before {
+  content: "";
+  position: absolute;
+  inset-inline: 1.5rem;
+  top: 0;
+  height: 2px;
+  background: #D4AF37;
+  opacity: 0;
+  transition: opacity 300ms ease;
+}
+
+.work-showreel-item[aria-pressed="true"]::before {
+  opacity: 1;
+}
+
+@media (max-width: 767px) {
+  .work-showreel-page {
+    padding-top: 10rem;
+  }
+
+  .work-showreel-shell {
+    min-height: auto;
+  }
+
+  .work-showreel-visual > .work-showreel-slide {
+    inset: 0.75rem;
+  }
+}

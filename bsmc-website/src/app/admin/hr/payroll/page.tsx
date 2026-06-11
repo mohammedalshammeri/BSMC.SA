@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import { cn } from '@/lib/utils'
+import { deleteAdminItem, upsertAdminItem } from '@/lib/adminDataClient'
 
 /* ── Types ──────────────────────────────────────────────── */
 type PayrollStatus = 'pending' | 'confirmed' | 'paid'
@@ -127,12 +128,6 @@ export default function PayrollPage() {
 
   useEffect(() => { load() }, [load])
 
-  const saveData = async (list: Payroll[]) => {
-    await fetch('/api/admin/data?section=hr_payroll', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(list),
-    })
-  }
-
   /* filtered by month */
   const monthPayroll = useMemo(() => payroll.filter(p => p.month === month), [payroll, month])
   const activeEmps = useMemo(() => employees.filter(e => e.status === 'active'), [employees])
@@ -141,21 +136,26 @@ export default function PayrollPage() {
   const generatePayroll = async () => {
     if (!confirm(`إنشاء كشف رواتب لشهر ${month}؟ سيتم إضافة الموظفين غير الموجودين فقط.`)) return
     setGenerating(true)
-    let updated = [...payroll]
-    for (const emp of activeEmps) {
-      const exists = updated.find(p => p.month === month && p.employeeId === emp.id)
-      if (!exists) {
-        const gross = (emp.basicSalary||0) + (emp.housingAllowance||0) + (emp.transportAllowance||0) + (emp.foodAllowance||0) + (emp.phoneAllowance||0) + (emp.otherAllowances||0)
-        updated.push({
+    try {
+      const created: Payroll[] = []
+      for (const emp of activeEmps) {
+        const exists = payroll.some(p => p.month === month && p.employeeId === emp.id) || created.some(p => p.month === month && p.employeeId === emp.id)
+        if (!exists) {
+          const gross = (emp.basicSalary||0) + (emp.housingAllowance||0) + (emp.transportAllowance||0) + (emp.foodAllowance||0) + (emp.phoneAllowance||0) + (emp.otherAllowances||0)
+          const saved = await upsertAdminItem('hr_payroll', {
           id: `${Date.now()}-${emp.id}`, month, employeeId: emp.id, employeeName: emp.name, department: emp.department,
           basicSalary: emp.basicSalary||0, housingAllowance: emp.housingAllowance||0, transportAllowance: emp.transportAllowance||0,
           foodAllowance: emp.foodAllowance||0, phoneAllowance: emp.phoneAllowance||0, otherAllowances: emp.otherAllowances||0,
           bonus: 0, overtimePay: 0, deductionAbsence: 0, deductionLate: 0, deductionAdvance: 0, deductionOther: 0,
           grossSalary: gross, netSalary: gross, status: 'pending', paidAt: '', notes: '', createdAt: new Date().toISOString(),
-        })
+          } as Payroll)
+          created.push(saved)
+        }
       }
+      setPayroll(prev => [...prev, ...created])
+    } finally {
+      setGenerating(false)
     }
-    await saveData(updated); setPayroll(updated); setGenerating(false)
   }
 
   const openEdit = (rec: Payroll) => {
@@ -166,12 +166,14 @@ export default function PayrollPage() {
   const handleSave = async (ev: React.FormEvent) => {
     ev.preventDefault(); if (!editRec) return
     setSaving(true)
-    const updated = payroll.map(p => {
-      if (p.id !== editRec.id) return p
-      const merged = { ...p, ...form }
-      return { ...merged, grossSalary: calcGross(merged), netSalary: calcNet(merged) }
-    })
-    await saveData(updated); setPayroll(updated); setSaving(false); setShowModal(false)
+    try {
+      const merged = { ...editRec, ...form }
+      const saved = await upsertAdminItem('hr_payroll', { ...merged, grossSalary: calcGross(merged), netSalary: calcNet(merged) })
+      setPayroll(prev => prev.map(p => p.id === editRec.id ? saved : p))
+      setShowModal(false)
+    } finally {
+      setSaving(false)
+    }
   }
 
   const advanceStatus = async (id: string) => {
@@ -181,14 +183,14 @@ export default function PayrollPage() {
     if (!cfg.next) return
     const paidAt = cfg.next === 'paid' ? (prompt('تاريخ الدفع:', new Date().toISOString().slice(0, 10)) ?? '') : ''
     if (cfg.next === 'paid' && !paidAt) return
-    const updated = payroll.map(p => p.id === id ? { ...p, status: cfg.next!, paidAt } : p)
-    await saveData(updated); setPayroll(updated)
+    const saved = await upsertAdminItem('hr_payroll', { ...rec, status: cfg.next!, paidAt })
+    setPayroll(prev => prev.map(p => p.id === id ? saved : p))
   }
 
   const deleteRec = async (id: string) => {
     if (!confirm('حذف هذا السجل؟')) return
-    const updated = payroll.filter(p => p.id !== id)
-    await saveData(updated); setPayroll(updated)
+    await deleteAdminItem('hr_payroll', id)
+    setPayroll(prev => prev.filter(p => p.id !== id))
   }
 
   const exportCSV = () => {
@@ -312,7 +314,7 @@ export default function PayrollPage() {
 
       {/* Edit Payslip Modal */}
       {showModal && editRec && (
-        <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center px-4">
+        <div className="fixed inset-0 bg-white/70 backdrop-blur-sm z-50 flex items-center justify-center px-4">
           <div className="bg-[#181824] border border-white/[0.12] rounded-2xl w-full max-w-md p-6" dir="rtl">
             <div className="flex justify-between items-center mb-5">
               <div>

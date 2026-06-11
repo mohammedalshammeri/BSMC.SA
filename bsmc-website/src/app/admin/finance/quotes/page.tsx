@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react'
 import { cn } from '@/lib/utils'
+import { deleteAdminItem, upsertAdminItem } from '@/lib/adminDataClient'
 
 type LineItem = { description: string; quantity: number; unitPrice: number }
 type Quote = {
@@ -130,13 +131,6 @@ export default function QuotesPage() {
 
   useEffect(() => { load() }, [load])
 
-  const save = async (list: Quote[]) => {
-    await fetch('/api/admin/data?section=finance_quotes', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(list),
-    })
-  }
-
   const openAdd = () => { setForm(emptyForm()); setEditQuote(null); setShowModal(true) }
   const openEdit = (q: Quote) => {
     setForm({ clientName: q.clientName, clientPhone: q.clientPhone, clientEmail: q.clientEmail, date: q.date, validUntil: q.validUntil, items: [...q.items], discount: q.discount, tax: q.tax, status: q.status, notes: q.notes })
@@ -145,19 +139,22 @@ export default function QuotesPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault(); setSaving(true)
-    let updated: Quote[]
-    if (editQuote) {
-      updated = quotes.map(q => q.id === editQuote.id ? { ...q, ...form } : q)
-    } else {
-      updated = [...quotes, { ...form, id: Date.now().toString(), number: genNumber(quotes), createdAt: new Date().toISOString() }]
+    try {
+      const item: Quote = editQuote
+        ? { ...editQuote, ...form }
+        : { ...form, id: Date.now().toString(), number: genNumber(quotes), createdAt: new Date().toISOString() }
+      const saved = await upsertAdminItem('finance_quotes', item)
+      setQuotes(prev => editQuote ? prev.map(q => q.id === saved.id ? saved : q) : [...prev, saved])
+      setShowModal(false)
+    } finally {
+      setSaving(false)
     }
-    await save(updated); setQuotes(updated); setSaving(false); setShowModal(false)
   }
 
   const deleteQuote = async (id: string) => {
     if (!confirm('حذف عرض السعر؟')) return
-    const updated = quotes.filter(q => q.id !== id)
-    await save(updated); setQuotes(updated)
+    await deleteAdminItem('finance_quotes', id)
+    setQuotes(prev => prev.filter(q => q.id !== id))
   }
 
   const setItem = (idx: number, field: keyof LineItem, val: string | number) =>
@@ -269,7 +266,7 @@ export default function QuotesPage() {
 
       {/* Modal */}
       {showModal && (
-        <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-start justify-center px-4 overflow-y-auto py-8">
+        <div className="fixed inset-0 bg-white/70 backdrop-blur-sm z-50 flex items-start justify-center px-4 overflow-y-auto py-8">
           <div className="bg-[#181824] border border-white/[0.12] rounded-2xl p-6 w-full max-w-2xl shadow-2xl" dir="rtl">
             <div className="flex items-center justify-between mb-5">
               <h2 className="text-white font-bold">{editQuote ? `تعديل ${editQuote.number}` : 'عرض سعر جديد'}</h2>

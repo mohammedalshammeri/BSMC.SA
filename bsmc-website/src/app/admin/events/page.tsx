@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { MediaInput, FileUpload } from '@/components/admin/FileUpload'
+import { deleteAdminItem, upsertAdminItem } from '@/lib/adminDataClient'
 
 type EventProject = {
   id: number
@@ -107,11 +108,11 @@ function EventForm({ initial, onSave, onCancel }: { initial: EventProject; onSav
             <div key={i} className="relative group aspect-video rounded-xl overflow-hidden bg-white/5">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={img} alt="" className="w-full h-full object-cover" />
-              <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+              <div className="absolute inset-0 bg-white/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                 <button onClick={() => setForm(f => ({...f, images: f.images.filter((_, idx) => idx !== i)}))}
-                  className="text-red-400 text-xs font-mono bg-black/60 px-3 py-1 rounded-lg">✕ حذف</button>
+                  className="text-red-400 text-xs font-mono bg-white/60 px-3 py-1 rounded-lg">✕ حذف</button>
               </div>
-              <span className="absolute bottom-1 right-1 text-[10px] font-mono text-white/40 bg-black/50 px-1.5 rounded">{i + 1}</span>
+              <span className="absolute bottom-1 right-1 text-[10px] font-mono text-white/40 bg-white/50 px-1.5 rounded">{i + 1}</span>
             </div>
           ))}
         </div>
@@ -178,24 +179,37 @@ export default function AdminEventsPage() {
       .then(r => r.json()).then(d => { setProjects(d); setLoading(false) })
   }, [])
 
-  const saveAll = async (updated: EventProject[]) => {
+  const markSaved = () => {
+    setSavedMsg(true)
+    setTimeout(() => setSavedMsg(false), 2500)
+  }
+
+  const saveItem = async (item: EventProject) => {
     setSaving(true)
-    await fetch('/api/admin/data?section=events', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(updated),
-    })
-    setSaving(false); setSavedMsg(true); setTimeout(() => setSavedMsg(false), 2500)
+    try {
+      const saved = await upsertAdminItem('events', item)
+      setProjects(prev => editId === -1 ? [...prev, saved] : prev.map(p => p.id === saved.id ? saved : p))
+      markSaved()
+    } finally {
+      setSaving(false)
+    }
   }
 
-  const handleSave = (p: EventProject) => {
-    const updated = editId === -1 ? [...projects, { ...p, id: Date.now() }] : projects.map(x => x.id === p.id ? p : x)
-    setProjects(updated); setEditId(null); setAdding(false); saveAll(updated)
+  const handleSave = async (p: EventProject) => {
+    await saveItem(editId === -1 ? { ...p, id: Date.now() } : p)
+    setEditId(null); setAdding(false)
   }
 
-  const handleDelete = (id: number) => {
+  const handleDelete = async (id: number) => {
     if (!confirm('هل أنت متأكد؟')) return
-    const updated = projects.filter(p => p.id !== id); setProjects(updated); saveAll(updated)
+    setSaving(true)
+    try {
+      await deleteAdminItem('events', id)
+      setProjects(prev => prev.filter(p => p.id !== id))
+      markSaved()
+    } finally {
+      setSaving(false)
+    }
   }
 
   if (loading) return <div className="text-white/30 font-mono text-sm py-20 text-center">جاري التحميل...</div>

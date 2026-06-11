@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react'
 import { cn } from '@/lib/utils'
+import { syncAdminItems } from '@/lib/adminDataClient'
 
 /* ── Types ──────────────────────────────────────────────── */
 type WorkflowTemplate = {
@@ -114,7 +115,7 @@ export default function WorkflowsPage() {
   useEffect(() => { load() }, [load])
 
   const save = async (list: WorkflowInstance[]) => {
-    await fetch('/api/admin/data?section=workflows', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(list) })
+    await syncAdminItems('workflows', workflows, list)
   }
 
   const startWorkflow = async (template: WorkflowTemplate) => {
@@ -252,7 +253,7 @@ export default function WorkflowsPage() {
       {/* View Workflow Drawer */}
       {viewWf && (
         <>
-          <div className="fixed inset-0 bg-black/40 z-40" onClick={() => setViewWf(null)} />
+          <div className="fixed inset-0 bg-white/40 z-40" onClick={() => setViewWf(null)} />
           <div className="fixed top-0 left-0 h-full w-full max-w-lg bg-white border-r border-slate-200 z-50 overflow-y-auto shadow-xl" dir="rtl">
             <div className="p-6">
               <div className="flex items-center justify-between mb-6">
@@ -312,7 +313,7 @@ export default function WorkflowsPage() {
 
       {/* Start Workflow Modal */}
       {showStart && (
-        <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center px-4">
+        <div className="fixed inset-0 bg-white/40 backdrop-blur-sm z-50 flex items-center justify-center px-4">
           <div className="bg-white border border-slate-200 rounded-3xl w-full max-w-md p-6 shadow-xl" dir="rtl">
             <div className="flex items-center justify-between mb-5">
               <div className="flex items-center gap-3">

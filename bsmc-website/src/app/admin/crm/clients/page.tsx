@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react'
 import { cn } from '@/lib/utils'
+import { deleteAdminItem, upsertAdminItem } from '@/lib/adminDataClient'
 
 type Client = {
   id: string
@@ -73,25 +74,12 @@ export default function CRMClientsPage() {
 
   useEffect(() => { load() }, [load])
 
-  const saveClients = async (list: Client[]) => {
-    await fetch('/api/admin/data?section=crm_clients', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(list),
-    })
-  }
-  const saveTasks = async (list: Task[]) => {
-    await fetch('/api/admin/data?section=crm_tasks', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(list),
-    })
-  }
-
   const generatePortalLink = async (c: Client) => {
     let token = c.portalToken
     if (!token) {
       token = crypto.randomUUID()
-      const updated = clients.map(cl => cl.id === c.id ? { ...cl, portalToken: token } : cl)
-      await saveClients(updated); setClients(updated)
+      const saved = await upsertAdminItem('crm_clients', { ...c, portalToken: token })
+      setClients(prev => prev.map(cl => cl.id === c.id ? saved : cl))
     }
     const url = `${window.location.origin}/client/${token}`
     await navigator.clipboard.writeText(url).catch(() => null)
@@ -107,19 +95,22 @@ export default function CRMClientsPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault(); setSaving(true)
-    let updated: Client[]
-    if (editClient) {
-      updated = clients.map(c => c.id === editClient.id ? { ...c, ...form } : c)
-    } else {
-      updated = [...clients, { ...form, id: Date.now().toString(), createdAt: new Date().toISOString() }]
+    try {
+      const item: Client = editClient
+        ? { ...editClient, ...form }
+        : { ...form, id: Date.now().toString(), createdAt: new Date().toISOString() }
+      const saved = await upsertAdminItem('crm_clients', item)
+      setClients(prev => editClient ? prev.map(c => c.id === saved.id ? saved : c) : [...prev, saved])
+      setShowModal(false)
+    } finally {
+      setSaving(false)
     }
-    await saveClients(updated); setClients(updated); setSaving(false); setShowModal(false)
   }
 
   const deleteClient = async (id: string) => {
     if (!confirm('حذف هذا العميل؟')) return
-    const updated = clients.filter(c => c.id !== id)
-    await saveClients(updated); setClients(updated)
+    await deleteAdminItem('crm_clients', id)
+    setClients(prev => prev.filter(c => c.id !== id))
     if (selectedClient?.id === id) setSelectedClient(null)
   }
 
@@ -131,19 +122,21 @@ export default function CRMClientsPage() {
       title: taskTitle.trim(), dueDate: taskDue, done: false,
       createdAt: new Date().toISOString(),
     }
-    const updated = [...tasks, task]
-    await saveTasks(updated); setTasks(updated)
+    const saved = await upsertAdminItem('crm_tasks', task)
+    setTasks(prev => [...prev, saved])
     setTaskTitle(''); setTaskDue(''); setSavingTask(false)
   }
 
   const toggleTask = async (id: string) => {
-    const updated = tasks.map(t => t.id === id ? { ...t, done: !t.done } : t)
-    await saveTasks(updated); setTasks(updated)
+    const current = tasks.find(t => t.id === id)
+    if (!current) return
+    const saved = await upsertAdminItem('crm_tasks', { ...current, done: !current.done })
+    setTasks(prev => prev.map(t => t.id === id ? saved : t))
   }
 
   const deleteTask = async (id: string) => {
-    const updated = tasks.filter(t => t.id !== id)
-    await saveTasks(updated); setTasks(updated)
+    await deleteAdminItem('crm_tasks', id)
+    setTasks(prev => prev.filter(t => t.id !== id))
   }
 
   const filtered = clients.filter(c => {
@@ -354,7 +347,7 @@ export default function CRMClientsPage() {
 
       {/* Modal */}
       {showModal && (
-        <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center px-4 overflow-y-auto py-8">
+        <div className="fixed inset-0 bg-white/70 backdrop-blur-sm z-50 flex items-center justify-center px-4 overflow-y-auto py-8">
           <div className="bg-[#181824] border border-white/[0.12] rounded-2xl p-6 w-full max-w-lg shadow-2xl" dir="rtl">
             <div className="flex items-center justify-between mb-5">
               <h2 className="text-white font-bold">{editClient ? 'تعديل بيانات العميل' : 'عميل جديد'}</h2>

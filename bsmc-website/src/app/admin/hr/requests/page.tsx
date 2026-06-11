@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
+import { upsertAdminItem } from '@/lib/adminDataClient'
 
 type EmployeeRequest = {
   id: string
@@ -43,14 +44,16 @@ export default function EmployeeRequestsPage() {
   }, [])
   useEffect(() => { load() }, [load])
 
-  const persist = (list: EmployeeRequest[]) => fetch('/api/admin/data?section=employee_requests', {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(list),
-  })
-
   const setStatus = async (id: string, status: EmployeeRequest['status']) => {
     setSaving(id)
-    const next = requests.map(r => r.id === id ? { ...r, status, adminNotes: notes[id] || r.adminNotes } : r)
-    await persist(next); setRequests(next); setSaving(null)
+    try {
+      const current = requests.find(r => r.id === id)
+      if (!current) return
+      const saved = await upsertAdminItem('employee_requests', { ...current, status, adminNotes: notes[id] || current.adminNotes })
+      setRequests(prev => prev.map(r => r.id === id ? saved : r))
+    } finally {
+      setSaving(null)
+    }
   }
 
   const filtered = requests

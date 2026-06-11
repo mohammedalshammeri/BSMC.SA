@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
+import { deleteAdminItem, upsertAdminItem } from '@/lib/adminDataClient'
 
 /* ── Types ─────────────────────────────────────────────── */
 type LoanStatus = 'pending' | 'approved' | 'active' | 'fully_paid' | 'cancelled'
@@ -57,34 +58,38 @@ export default function LoansPage() {
   }, [])
   useEffect(() => { load() }, [load])
 
-  const persist = (list: Loan[]) => fetch('/api/admin/data?section=hr_loans', {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(list),
-  })
-
   const handleSubmit = async (ev: React.FormEvent) => {
     ev.preventDefault(); setSaving(true)
-    const monthly = form.months > 0 ? Math.ceil(form.amount / form.months) : form.amount
-    const next = editItem
-      ? loans.map(l => l.id === editItem.id ? { ...editItem, ...form, monthlyDeduction: monthly } : l)
-      : [...loans, { ...form, id: Date.now().toString(), monthlyDeduction: monthly, deductedSoFar: 0, createdAt: new Date().toISOString() }]
-    await persist(next); setLoans(next); setSaving(false); setShowModal(false)
+    try {
+      const monthly = form.months > 0 ? Math.ceil(form.amount / form.months) : form.amount
+      const item: Loan = editItem
+        ? { ...editItem, ...form, monthlyDeduction: monthly }
+        : { ...form, id: Date.now().toString(), monthlyDeduction: monthly, deductedSoFar: 0, createdAt: new Date().toISOString() }
+      const saved = await upsertAdminItem('hr_loans', item)
+      setLoans(prev => editItem ? prev.map(l => l.id === saved.id ? saved : l) : [...prev, saved])
+      setShowModal(false)
+    } finally {
+      setSaving(false)
+    }
   }
 
   const markInstallment = async (loan: Loan) => {
     const nd = Math.min((loan.deductedSoFar || 0) + (loan.monthlyDeduction || 0), loan.amount)
-    const next = loans.map(l => l.id === loan.id ? { ...l, deductedSoFar: nd, status: nd >= loan.amount ? 'fully_paid' : 'active' } as Loan : l)
-    await persist(next); setLoans(next)
+    const saved = await upsertAdminItem('hr_loans', { ...loan, deductedSoFar: nd, status: nd >= loan.amount ? 'fully_paid' : 'active' } as Loan)
+    setLoans(prev => prev.map(l => l.id === loan.id ? saved : l))
   }
 
   const setStatus = async (id: string, status: LoanStatus) => {
-    const next = loans.map(l => l.id === id ? { ...l, status } : l)
-    await persist(next); setLoans(next)
+    const current = loans.find(l => l.id === id)
+    if (!current) return
+    const saved = await upsertAdminItem('hr_loans', { ...current, status })
+    setLoans(prev => prev.map(l => l.id === id ? saved : l))
   }
 
   const del = async (id: string) => {
     if (!confirm('حذف هذا السجل؟')) return
-    const next = loans.filter(l => l.id !== id)
-    await persist(next); setLoans(next)
+    await deleteAdminItem('hr_loans', id)
+    setLoans(prev => prev.filter(l => l.id !== id))
   }
 
   const f = (k: string, v: string | number) => setForm(p => ({ ...p, [k]: v }))
@@ -213,7 +218,7 @@ export default function LoansPage() {
 
       {/* Modal */}
       {showModal && (
-        <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center px-4">
+        <div className="fixed inset-0 bg-white/70 backdrop-blur-sm z-50 flex items-center justify-center px-4">
           <div className="bg-[#181824] border border-white/[0.12] rounded-2xl w-full max-w-md shadow-2xl" dir="rtl">
             <div className="flex items-center justify-between p-6 border-b border-white/[0.06]">
               <h2 className="text-white font-bold">{editItem ? 'تعديل السلفة' : 'طلب سلفة / قرض جديد'}</h2>

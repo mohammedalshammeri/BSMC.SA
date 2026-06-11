@@ -1,4 +1,4 @@
-'use client'
+﻿'use client'
 
 import Link from 'next/link'
 import { useLanguage } from '@/context/LanguageContext'
@@ -41,7 +41,7 @@ export default function EventsPage() {
   return (
     <>
       {/* Hero */}
-      <section className="min-h-screen flex flex-col justify-end pb-24 px-6 md:px-10 pt-32 relative overflow-hidden">
+      <section className="bsmc-premium-bg bsmc-hero-shell min-h-[86vh] flex flex-col justify-end pb-24 px-6 md:px-10 pt-32 relative overflow-hidden">
         {/* Background grid pattern */}
         <div className="absolute inset-0 opacity-5"
           style={{
@@ -49,32 +49,38 @@ export default function EventsPage() {
             backgroundSize: '80px 80px',
           }}
         />
-        <div className={cn('max-w-7xl relative z-10', isRTL && 'text-right mr-auto')}>
-          <p className="font-mono text-xs tracking-[0.3em] text-[#63A59F] uppercase mb-8">
+        <div
+          className="relative z-10"
+          style={{ width: 'min(calc(100% - clamp(2rem, 7vw, 8rem)), 78rem)', marginLeft: 'auto', marginRight: 'auto' }}
+        >
+          <p className="bsmc-kicker mb-8">
             {e.hero.label}
           </p>
           <h1 className={cn(
-            'font-bold leading-[0.9] text-white mb-8',
+            'font-black leading-[0.9] bsmc-light-title-gradient mb-8',
             'text-[clamp(3.5rem,11vw,11rem)]',
             isRTL ? 'font-arabic' : ''
           )}>
             {e.hero.headline}
           </h1>
-          <p className={cn('text-[#b4b4b4] text-xl max-w-xl', isRTL ? 'font-arabic' : '')}>
+          <p className={cn('text-[var(--bsmc-charcoal)]/70 text-xl max-w-xl', isRTL ? 'font-arabic' : '')}>
             {e.hero.sub}
           </p>
         </div>
       </section>
 
       {/* Services list */}
-      <section className="section-padding px-6 md:px-10 border-t border-white/5">
-        <div className={cn('max-w-7xl mx-auto grid md:grid-cols-2 gap-12 md:gap-24', isRTL && 'direction-rtl')}>
-          <div className={isRTL ? 'text-right' : ''}>
-            <p className="font-mono text-xs tracking-[0.3em] text-[#63A59F] uppercase mb-8">
+      <section className="section-padding">
+        <div
+          className="mx-auto grid md:grid-cols-2 gap-12 md:gap-24"
+          style={{ width: 'min(calc(100% - clamp(2rem, 7vw, 8rem)), 78rem)', marginLeft: 'auto', marginRight: 'auto' }}
+        >
+          <div>
+            <p className="font-mono text-xs tracking-[0.3em] text-[var(--bsmc-modern-teal)] uppercase mb-8">
               {isRTL ? 'ما نقدمه' : 'Our Capabilities'}
             </p>
             <h2 className={cn(
-              'text-white font-bold text-4xl md:text-6xl leading-tight',
+              'text-[var(--bsmc-deep-teal)] font-bold text-4xl md:text-6xl leading-tight',
               isRTL ? 'font-arabic' : ''
             )}>
               {isRTL ? 'إنتاج فعاليات\nمتكامل' : 'End-to-end\nevent production'}
@@ -86,12 +92,12 @@ export default function EventsPage() {
                 <li
                   key={i}
                   className={cn(
-                    'flex items-center gap-4 py-5 border-b border-white/10',
-                    'text-[#b4b4b4] hover:text-white transition-colors duration-300 group',
-                    isRTL ? 'flex-row-reverse justify-end font-arabic text-right' : ''
+                    'flex items-center gap-4 py-5 border-b border-[var(--bsmc-soft-teal)]',
+                    'text-[var(--bsmc-charcoal)]/70 hover:text-[var(--bsmc-deep-teal)] transition-colors duration-300 group',
+                    isRTL ? 'font-arabic' : ''
                   )}
                 >
-                  <span className="font-mono text-xs text-[#63A59F] shrink-0">
+                  <span className="font-mono text-xs text-[var(--bsmc-modern-teal)] shrink-0">
                     {String(i + 1).padStart(2, '0')}
                   </span>
                   <span>{service}</span>
@@ -104,9 +110,12 @@ export default function EventsPage() {
 
       {/* Event projects grid */}
       {eventProjects.length > 0 && (
-        <section className="section-padding px-6 md:px-10 border-t border-white/5">
-          <div className="max-w-7xl mx-auto">
-            <p className={cn('font-mono text-xs tracking-[0.3em] text-[#63A59F] uppercase mb-12', isRTL && 'text-right')}>
+        <section className="section-padding bsmc-premium-bg">
+          <div
+            className="mx-auto"
+            style={{ width: 'min(calc(100% - clamp(2rem, 7vw, 8rem)), 78rem)', marginLeft: 'auto', marginRight: 'auto' }}
+          >
+            <p className="font-mono text-xs tracking-[0.3em] text-[var(--bsmc-modern-teal)] uppercase mb-12">
               {isRTL ? 'أعمال الفعاليات' : 'Events Portfolio'}
             </p>
             <div className="grid md:grid-cols-2 gap-4">
@@ -114,14 +123,11 @@ export default function EventsPage() {
                 <Link
                   key={project.id}
                   href={`/work/${project.slug}`}
-                  className="group relative aspect-[16/9] overflow-hidden bg-[#0c2e36]"
+                  className="group relative aspect-[16/9] overflow-hidden rounded-[2rem] bg-[#0c2e36] shadow-[0_24px_80px_rgba(6,42,52,0.12)]"
                 >
-                  <div className="absolute inset-0 bg-[#63A59F]/10 group-hover:bg-[#63A59F]/20 transition-colors duration-500" />
-                  <div className={cn(
-                    'absolute bottom-0 p-8',
-                    isRTL && 'text-right right-0'
-                  )}>
-                    <p className="font-mono text-xs text-[#63A59F] mb-2">
+                  <div className="absolute inset-0 bg-gradient-to-t from-[var(--bsmc-ink)]/95 via-[var(--bsmc-deep-teal)]/40 to-[var(--bsmc-gold)]/10 transition-colors duration-500" />
+                  <div className="absolute bottom-0 start-0 p-8">
+                    <p className="font-mono text-xs text-[var(--bsmc-gold)] mb-2">
                       {project.tags.join(' • ')}
                     </p>
                     <h3 className={cn(
@@ -139,17 +145,17 @@ export default function EventsPage() {
       )}
 
       {/* CTA */}
-      <section className="section-padding px-6 md:px-10 text-center border-t border-white/5">
+      <section className="section-padding text-center bsmc-dark-bg overflow-hidden">
         <p className={cn('text-white font-bold text-4xl md:text-7xl mb-4', isRTL ? 'font-arabic' : '')}>
           {e.cta.headline}
         </p>
-        <p className={cn('text-[#b4b4b4] text-xl mb-12', isRTL ? 'font-arabic' : '')}>
+        <p className={cn('text-white/70 text-xl mb-12', isRTL ? 'font-arabic' : '')}>
           {e.cta.sub}
         </p>
         <MagneticButton>
           <Link
             href="/contact"
-            className="inline-flex items-center gap-3 px-10 py-5 rounded-full bg-[#63A59F] text-[#103D47] font-mono font-bold text-sm tracking-widest uppercase hover:bg-white transition-colors duration-300"
+            className="inline-flex items-center gap-3 px-10 py-5 rounded-full btn-primary font-mono font-bold text-sm tracking-widest uppercase hover:bg-white transition-colors duration-300"
           >
             {e.cta.button}
           </Link>

@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
+import { deleteAdminItem, upsertAdminItem } from '@/lib/adminDataClient'
 
 /* ── Types ──────────────────────────────────────────────── */
 type Expense = {
@@ -65,27 +66,31 @@ export default function ExpensesPage() {
   }, [])
   useEffect(() => { load() }, [load])
 
-  const persist = (list: Expense[]) => fetch('/api/admin/data?section=finance_expenses', {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(list),
-  })
-
   const handleSubmit = async (ev: React.FormEvent) => {
     ev.preventDefault(); setSaving(true)
-    const next = editItem
-      ? expenses.map(e => e.id === editItem.id ? { ...editItem, ...form } : e)
-      : [...expenses, { ...form, id: Date.now().toString(), createdAt: new Date().toISOString() }]
-    await persist(next); setExpenses(next); setSaving(false); setShowModal(false)
+    try {
+      const item: Expense = editItem
+        ? { ...editItem, ...form }
+        : { ...form, id: Date.now().toString(), createdAt: new Date().toISOString() }
+      const saved = await upsertAdminItem('finance_expenses', item)
+      setExpenses(prev => editItem ? prev.map(e => e.id === saved.id ? saved : e) : [...prev, saved])
+      setShowModal(false)
+    } finally {
+      setSaving(false)
+    }
   }
 
   const del = async (id: string) => {
     if (!confirm('حذف هذا المصروف؟')) return
-    const next = expenses.filter(e => e.id !== id)
-    await persist(next); setExpenses(next)
+    await deleteAdminItem('finance_expenses', id)
+    setExpenses(prev => prev.filter(e => e.id !== id))
   }
 
   const setStatus = async (id: string, status: Expense['status']) => {
-    const next = expenses.map(e => e.id === id ? { ...e, status } : e)
-    await persist(next); setExpenses(next)
+    const current = expenses.find(e => e.id === id)
+    if (!current) return
+    const saved = await upsertAdminItem('finance_expenses', { ...current, status })
+    setExpenses(prev => prev.map(e => e.id === id ? saved : e))
   }
 
   const f = (k: string, v: string | number) => setForm(p => ({ ...p, [k]: v }))
@@ -234,7 +239,7 @@ export default function ExpensesPage() {
 
       {/* Modal */}
       {showModal && (
-        <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center px-4">
+        <div className="fixed inset-0 bg-white/70 backdrop-blur-sm z-50 flex items-center justify-center px-4">
           <div className="bg-[#181824] border border-white/[0.12] rounded-2xl w-full max-w-lg shadow-2xl max-h-[90vh] overflow-y-auto" dir="rtl">
             <div className="flex items-center justify-between p-6 border-b border-white/[0.06] sticky top-0 bg-[#181824] z-10">
               <h2 className="text-white font-bold">{editItem ? 'تعديل المصروف' : 'إضافة مصروف جديد'}</h2>

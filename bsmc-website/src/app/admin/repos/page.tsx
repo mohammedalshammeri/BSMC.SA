@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useMemo } from 'react'
 import Link from 'next/link'
+import { syncAdminItems } from '@/lib/adminDataClient'
 
 /* ── Types ─────────────────────────────────────────────── */
 export interface Repo {
@@ -52,7 +53,7 @@ const API = (s: string) => `/api/admin/data?section=${s}`
 /* ── Modal ──────────────────────────────────────────────── */
 function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-white/60 backdrop-blur-sm">
       <div className="bg-[#181824] border border-white/10 rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between p-5 border-b border-white/10">
           <h2 className="text-white font-semibold">{title}</h2>
@@ -92,7 +93,7 @@ export default function ReposPage() {
   }
 
   async function save(list: Repo[]) {
-    await fetch(API('repos'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(list) })
+    await syncAdminItems('repos', repos, list)
     setRepos(list.sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()))
   }
 

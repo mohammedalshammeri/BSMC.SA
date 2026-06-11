@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
+import { syncAdminItems } from '@/lib/adminDataClient'
 
 /* ── Types ─────────────────────────────────────────────── */
 type Attendee = {
@@ -103,9 +104,7 @@ export default function EvtAttendeesPage() {
   useEffect(() => { load() }, [load])
 
   const persist = async (list: Attendee[]) => {
-    await fetch('/api/admin/data?section=evt_attendees', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(list),
-    })
+    await syncAdminItems('evt_attendees', attendees, list)
   }
 
   const openAdd = () => { setForm(emptyForm()); setEditItem(null); setShowModal(true) }
@@ -291,7 +290,7 @@ export default function EvtAttendeesPage() {
 
       {/* QR Viewer Modal */}
       {selectedQr && (
-        <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center px-4" onClick={() => setSelectedQr(null)}>
+        <div className="fixed inset-0 bg-white/80 backdrop-blur-sm z-50 flex items-center justify-center px-4" onClick={() => setSelectedQr(null)}>
           <div className="bg-[#181824] border border-white/[0.12] rounded-2xl p-8 text-center shadow-2xl max-w-xs w-full" onClick={e => e.stopPropagation()}>
             <p className="text-white font-bold mb-1">{selectedQr.fullName}</p>
             <p className="text-white/40 text-xs mb-4">{selectedQr.ticketNumber}</p>
@@ -308,7 +307,7 @@ export default function EvtAttendeesPage() {
 
       {/* Scan Modal */}
       {showScan && (
-        <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center px-4">
+        <div className="fixed inset-0 bg-white/80 backdrop-blur-sm z-50 flex items-center justify-center px-4">
           <div className="bg-[#181824] border border-white/[0.12] rounded-2xl p-6 w-full max-w-sm shadow-2xl" dir="rtl">
             <div className="flex items-center justify-between mb-5">
               <h2 className="text-white font-bold">تسجيل دخول QR</h2>
@@ -338,7 +337,7 @@ export default function EvtAttendeesPage() {
 
       {/* Registration Modal */}
       {showModal && (
-        <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-start justify-center px-4 overflow-y-auto py-8">
+        <div className="fixed inset-0 bg-white/70 backdrop-blur-sm z-50 flex items-start justify-center px-4 overflow-y-auto py-8">
           <div className="bg-[#181824] border border-white/[0.12] rounded-2xl w-full max-w-xl shadow-2xl" dir="rtl">
             <div className="flex items-center justify-between p-6 border-b border-white/[0.06]">
               <h2 className="text-white font-bold">{editItem ? 'تعديل الحضور' : 'تسجيل حضور جديد'}</h2>

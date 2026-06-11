@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import { cn } from '@/lib/utils'
+import { upsertAdminItem } from '@/lib/adminDataClient'
 
 /* ── Types ──────────────────────────────────────────────── */
 type Employee = {
@@ -161,16 +162,9 @@ export default function EmployeeProfilePage() {
     if (!emp) return
     setSaving(true)
     try {
-      const res = await fetch('/api/admin/data?section=hr_employees')
-      if (res.ok) {
-        const all = (await res.json()) as Employee[]
-        const updated = all.map(e => e.id === emp.id ? { ...e, ...editForm } : e)
-        await fetch('/api/admin/data?section=hr_employees', {
-          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(updated),
-        })
-        setEmp({ ...emp, ...editForm } as Employee)
-        setEditing(false)
-      }
+      const saved = await upsertAdminItem('hr_employees', { ...emp, ...editForm } as Employee)
+      setEmp(saved)
+      setEditing(false)
     } catch { /* ignore */ }
     setSaving(false)
   }

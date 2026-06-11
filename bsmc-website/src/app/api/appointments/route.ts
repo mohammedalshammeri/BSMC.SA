@@ -1,9 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { readFileSync, writeFileSync } from 'fs'
-import { join } from 'path'
 import { createNotification } from '@/lib/notifications'
-
-const FILE = join(process.cwd(), 'public', 'data', 'appointments.json')
+import { getData, setData } from '@/lib/db'
 
 type Appointment = {
   id: string
@@ -19,19 +16,9 @@ type Appointment = {
   createdAt: string
 }
 
-function read(): Appointment[] {
-  try {
-    const raw = readFileSync(FILE, 'utf-8').trim()
-    return raw ? JSON.parse(raw) : []
-  } catch { return [] }
-}
-function write(data: Appointment[]) {
-  writeFileSync(FILE, JSON.stringify(data, null, 2), 'utf-8')
-}
-
 /* GET — list appointments */
 export async function GET() {
-  return NextResponse.json(read())
+  return NextResponse.json(await getData('appointments'))
 }
 
 /* POST — create appointment (from chat or website) */
@@ -44,7 +31,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'يرجى تعبئة جميع الحقول المطلوبة (الاسم، الخدمة، التاريخ، الوقت)' }, { status: 400 })
     }
 
-    const appointments = read()
+    const appointments = await getData('appointments') as Appointment[]
     const newAppt: Appointment = {
       id: `appt_${Date.now()}`,
       name, email: email || '', phone: phone || '',
@@ -55,10 +42,10 @@ export async function POST(req: NextRequest) {
       createdAt: new Date().toISOString(),
     }
     appointments.push(newAppt)
-    write(appointments)
+    await setData('appointments', appointments)
 
     // Create notification for admins
-    createNotification({
+    await createNotification({
       icon: '📅',
       title: 'حجز موعد جديد',
       body: `${name} حجز موعد — ${service} — ${date} الساعة ${time}`,

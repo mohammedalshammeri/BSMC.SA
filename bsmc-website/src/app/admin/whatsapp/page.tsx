@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react'
 import { cn } from '@/lib/utils'
+import { syncAdminItems } from '@/lib/adminDataClient'
 
 type WhatsAppTemplate = {
   id: string
@@ -55,7 +56,7 @@ export default function WhatsAppPage() {
   useEffect(() => { load() }, [load])
 
   const save = async (list: WhatsAppLog[]) => {
-    await fetch('/api/admin/data?section=whatsapp_logs', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(list) })
+    await syncAdminItems('whatsapp_logs', logs, list)
   }
 
   const sendMessage = async () => {
@@ -175,7 +176,7 @@ export default function WhatsAppPage() {
 
       {/* Send Modal */}
       {showSend && (
-        <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center px-4">
+        <div className="fixed inset-0 bg-white/40 backdrop-blur-sm z-50 flex items-center justify-center px-4">
           <div className="bg-white border border-slate-200 rounded-3xl w-full max-w-md p-6 shadow-xl" dir="rtl">
             <div className="flex items-center justify-between mb-5">
               <h2 className="text-lg font-bold text-slate-800">📱 إرسال رسالة واتساب</h2>

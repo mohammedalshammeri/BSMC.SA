@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import Link from 'next/link'
 import { cn } from '@/lib/utils'
+import { deleteAdminItem, upsertAdminItem } from '@/lib/adminDataClient'
 
 /* ── Types ──────────────────────────────────────────────── */
 export type Employee = {
@@ -176,12 +177,6 @@ export default function EmployeesPage() {
 
   useEffect(() => { load() }, [load])
 
-  const save = async (list: Employee[]) => {
-    await fetch('/api/admin/data?section=hr_employees', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(list),
-    })
-  }
-
   const openAdd = () => { setForm(empty()); setEditEmp(null); setTab('personal'); setShowModal(true) }
   const openEdit = (e: Employee) => {
     setForm({ ...e }); setEditEmp(e); setTab('personal'); setShowModal(true)
@@ -189,20 +184,23 @@ export default function EmployeesPage() {
 
   const handleSubmit = async (ev: React.FormEvent) => {
     ev.preventDefault(); setSaving(true)
-    let updated: Employee[]
-    if (editEmp) {
-      updated = employees.map(e => e.id === editEmp.id ? { ...e, ...form } : e)
-    } else {
-      const portalToken = Date.now().toString(36) + Math.random().toString(36).slice(2, 10)
-      updated = [...employees, { ...form, id: Date.now().toString(), empId: genEmpId(employees), portalToken, createdAt: new Date().toISOString() }]
+    try {
+      const portalToken = editEmp?.portalToken ?? Date.now().toString(36) + Math.random().toString(36).slice(2, 10)
+      const item: Employee = editEmp
+        ? { ...editEmp, ...form, portalToken }
+        : { ...form, id: Date.now().toString(), empId: genEmpId(employees), portalToken, createdAt: new Date().toISOString() }
+      const saved = await upsertAdminItem('hr_employees', item)
+      setEmployees(prev => editEmp ? prev.map(e => e.id === saved.id ? saved : e) : [...prev, saved])
+      setShowModal(false)
+    } finally {
+      setSaving(false)
     }
-    await save(updated); setEmployees(updated); setSaving(false); setShowModal(false)
   }
 
   const deleteEmp = async (id: string) => {
     if (!confirm('هل تريد حذف هذا الموظف؟')) return
-    const updated = employees.filter(e => e.id !== id)
-    await save(updated); setEmployees(updated)
+    await deleteAdminItem('hr_employees', id)
+    setEmployees(prev => prev.filter(e => e.id !== id))
   }
 
   const copyPortalLink = async (emp: Employee) => {
@@ -210,8 +208,8 @@ export default function EmployeesPage() {
     if (!token) {
       // Generate token for existing employees that don't have one yet
       token = Date.now().toString(36) + Math.random().toString(36).slice(2, 10)
-      const updated = employees.map(e => e.id === emp.id ? { ...e, portalToken: token } : e)
-      await save(updated); setEmployees(updated)
+      const saved = await upsertAdminItem('hr_employees', { ...emp, portalToken: token })
+      setEmployees(prev => prev.map(e => e.id === emp.id ? saved : e))
     }
     navigator.clipboard.writeText(`${window.location.origin}/employee/${token}`)
     setCopiedId(emp.id); setTimeout(() => setCopiedId(null), 2000)
@@ -406,7 +404,7 @@ export default function EmployeesPage() {
       {/* View Profile Drawer */}
       {viewEmp && (
         <>
-          <div className="fixed inset-0 bg-black/50 z-40" onClick={() => setViewEmp(null)} />
+          <div className="fixed inset-0 bg-white/50 z-40" onClick={() => setViewEmp(null)} />
           <div className="fixed top-0 left-0 h-full w-full max-w-md bg-[#12121E] border-r border-white/[0.08] z-50 overflow-y-auto p-6 shadow-2xl" dir="rtl">
             <div className="flex items-center justify-between mb-6">
               <h2 className="text-white font-bold">ملف الموظف</h2>
@@ -496,7 +494,7 @@ export default function EmployeesPage() {
 
       {/* Add/Edit Modal */}
       {showModal && (
-        <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-start justify-center px-4 overflow-y-auto py-8">
+        <div className="fixed inset-0 bg-white/70 backdrop-blur-sm z-50 flex items-start justify-center px-4 overflow-y-auto py-8">
           <div className="bg-[#181824] border border-white/[0.12] rounded-2xl w-full max-w-2xl shadow-2xl" dir="rtl">
             <div className="flex items-center justify-between p-6 border-b border-white/[0.06]">
               <h2 className="text-white font-bold text-lg">{editEmp ? `تعديل: ${editEmp.name}` : 'إضافة موظف جديد'}</h2>

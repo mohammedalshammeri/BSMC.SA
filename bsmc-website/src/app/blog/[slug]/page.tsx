@@ -396,10 +396,10 @@ function renderBody(text: string) {
   for (const line of lines) {
     const trimmed = line.trim()
     if (!trimmed) {
-      elements.push(<div key={key++} className="h-4" />)
+      elements.push(<div key={key++} className="h-6" />)
     } else if (trimmed.startsWith('## ')) {
       elements.push(
-        <h2 key={key++} className="text-2xl font-black text-white mt-12 mb-4">
+        <h2 key={key++} className="text-2xl md:text-3xl font-black text-[var(--bsmc-gold)] mt-14 mb-6 leading-tight">
           {trimmed.slice(3)}
         </h2>
       )
@@ -407,13 +407,13 @@ function renderBody(text: string) {
       // skip table separators
       if (trimmed.includes('---')) continue
       const cells = trimmed.slice(1, -1).split('|').map((c) => c.trim())
-      const isHeader = trimmed.includes('نوع') || trimmed.includes('Type') || trimmed.includes('التسويق')
+      const isHeader = trimmed.includes('نوع') || trimmed.includes('Type') || trimmed.includes('التسويق') || trimmed.includes('العوامل') || trimmed.includes('Platforms')
       elements.push(
-        <div key={key++} className={`grid gap-0.5 mb-0.5`} style={{ gridTemplateColumns: `repeat(${cells.length}, 1fr)` }}>
+        <div key={key++} className={`grid gap-1 mb-1 border border-white/5 rounded-lg overflow-hidden`} style={{ gridTemplateColumns: `repeat(${cells.length}, 1fr)` }}>
           {cells.map((cell, i) => (
             <div
               key={i}
-              className={`px-4 py-2 text-sm ${isHeader ? 'bg-[#63A59F]/15 text-[#63A59F] font-bold' : 'bg-white/[0.03] text-white/60'}`}
+              className={`px-5 py-3 text-base ${isHeader ? 'bg-[var(--bsmc-gold)]/20 text-[var(--bsmc-gold)] font-black' : 'bg-white/[0.04] text-white/90 font-medium'}`}
             >
               {cell}
             </div>
@@ -422,13 +422,13 @@ function renderBody(text: string) {
       )
     } else if (trimmed.startsWith('- ')) {
       elements.push(
-        <li key={key++} className="text-white/55 text-base leading-relaxed list-disc ml-6 mb-2">
+        <li key={key++} className="text-[#EAECE5] text-lg leading-loose list-disc mb-3 ms-6">
           {renderInline(trimmed.slice(2))}
         </li>
       )
     } else {
       elements.push(
-        <p key={key++} className="text-white/55 text-base leading-relaxed mb-3">
+        <p key={key++} className="text-[#EAECE5] text-lg leading-loose mb-6 font-normal">
           {renderInline(trimmed)}
         </p>
       )
@@ -463,9 +463,9 @@ export default async function BlogPostPage({
   const isAr = true // server component — default AR, client detection handled via JS
 
   return (
-    <main className="min-h-screen bg-[#060608] text-white">
+    <main className="min-h-screen bsmc-dark-bg text-white">
       {/* ── Hero / Cover ── */}
-      <div className="relative h-[60vh] min-h-[400px] overflow-hidden">
+      <div className="relative h-[65vh] min-h-[450px] overflow-hidden">
         <Image
           src={post.cover}
           alt={post.title.en}
@@ -474,76 +474,78 @@ export default async function BlogPostPage({
           className="object-cover"
           sizes="100vw"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#060608] via-[#060608]/60 to-[#060608]/20" />
-        <div className="absolute bottom-10 left-0 right-0 px-6 md:px-12">
-          <div className="max-w-3xl mx-auto">
+        <div className="absolute inset-0 bg-gradient-to-t from-[#0C2A34] via-[#0C2A34]/55 to-transparent" />
+        <div className="absolute bottom-12 left-0 right-0 px-8 sm:px-12 md:px-20 lg:px-24 xl:px-32">
+          <div className="max-w-4xl mx-auto">
             <Link
               href="/blog"
-              className="font-mono text-xs text-[#63A59F]/70 uppercase tracking-widest hover:text-[#63A59F] transition-colors mb-6 inline-flex items-center gap-2"
+              className="font-mono text-xs text-[var(--bsmc-gold)]/80 uppercase tracking-widest hover:text-[var(--bsmc-gold)] transition-colors mb-6 inline-flex items-center gap-2"
             >
               ← Back to Blog / المدونة
             </Link>
-            <span className="block font-mono text-xs text-[#63A59F] uppercase tracking-widest mb-4">
+            <span className="block font-mono text-xs text-[var(--bsmc-gold)] uppercase tracking-widest mb-4">
               {post.category.ar} · {post.category.en}
             </span>
-            <h1 className="text-3xl md:text-5xl font-black text-white leading-tight mb-4">
+            <h1 className="text-3xl md:text-5xl lg:text-6xl font-black text-white leading-tight mb-4">
               {post.title.ar}
             </h1>
-            <p className="text-lg md:text-xl text-white/50 font-light">{post.title.en}</p>
+            <p className="text-lg md:text-xl text-white/60 font-light">{post.title.en}</p>
           </div>
         </div>
       </div>
 
       {/* ── Meta ── */}
-      <div className="border-b border-white/5 px-6 md:px-12 py-6">
-        <div className="max-w-3xl mx-auto flex flex-wrap items-center gap-6 font-mono text-xs text-white/30">
+      <div className="border-b border-white/10 px-8 sm:px-12 md:px-20 lg:px-24 xl:px-32 py-8">
+        <div className="max-w-4xl mx-auto flex flex-wrap items-center gap-6 font-mono text-xs text-white/40">
           <div className="flex items-center gap-2">
-            <div className="w-6 h-6 rounded-full bg-[#63A59F]/20 border border-[#63A59F]/25 flex items-center justify-center text-[#63A59F] text-[10px] font-bold">
+            <div className="w-8 h-8 rounded-full bg-[var(--bsmc-gold)]/20 border border-[var(--bsmc-gold)]/25 flex items-center justify-center text-[var(--bsmc-gold)] text-[11px] font-bold">
               B
             </div>
-            <span>{post.author.ar}</span>
+            <span className="text-white/75">{post.author.ar}</span>
           </div>
+          <span>•</span>
           <span>{new Date(post.date).toLocaleDateString('ar-SA', { year: 'numeric', month: 'long', day: 'numeric' })}</span>
+          <span>•</span>
           <span>{post.readTime.ar}</span>
         </div>
       </div>
 
       {/* ── Body (Arabic) ── */}
-      <article className="px-6 md:px-12 py-16">
-        <div className="max-w-3xl mx-auto text-right" dir="rtl">
+      <article className="px-8 sm:px-12 md:px-20 lg:px-24 xl:px-32 py-20 bg-gradient-to-b from-[#0C2A34] to-[#0A1F27]">
+        <div className="max-w-4xl mx-auto text-right" dir="rtl">
           {renderBody(post.body.ar)}
         </div>
       </article>
 
       {/* ── Divider ── */}
-      <div className="border-t border-white/5 mx-6 md:mx-12" />
+      <div className="border-t border-white/5 mx-8 sm:mx-12 md:mx-20 lg:mx-24 xl:mx-32" />
 
       {/* ── Body (English) ── */}
-      <article className="px-6 md:px-12 py-16">
-        <div className="max-w-3xl mx-auto">
-          <p className="font-mono text-xs text-[#63A59F]/50 uppercase tracking-widest mb-8">English Version</p>
+      <article className="px-8 sm:px-12 md:px-20 lg:px-24 xl:px-32 py-20 bg-[#0A1F27]">
+        <div className="max-w-4xl mx-auto">
+          <p className="font-mono text-xs text-[var(--bsmc-gold)]/60 uppercase tracking-widest mb-8">English Version</p>
           {renderBody(post.body.en)}
         </div>
       </article>
 
       {/* ── CTA ── */}
-      <section className="px-6 md:px-12 py-20 border-t border-white/5">
-        <div className="max-w-3xl mx-auto text-center">
-          <p className="font-mono text-xs text-[#63A59F] uppercase tracking-widest mb-4">BSMC</p>
-          <h2 className="text-3xl md:text-4xl font-black text-white mb-6">
+      <section className="px-8 sm:px-12 md:px-20 lg:px-24 xl:px-32 py-24 border-t border-white/10 bg-[#081820]">
+        <div className="max-w-4xl mx-auto text-center">
+          <p className="font-mono text-xs text-[var(--bsmc-gold)] uppercase tracking-widest mb-4">BSMC</p>
+          <h2 className="text-3xl md:text-5xl font-black text-white mb-6">
             هل أنت مستعد للخطوة القادمة؟
           </h2>
-          <p className="text-white/35 mb-10 text-lg">Ready to take the next step? Let&apos;s talk.</p>
+          <p className="text-white/45 mb-10 text-lg">Ready to take the next step? Let&apos;s talk.</p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link
               href="/contact"
-              className="px-10 py-4 bg-[#63A59F] text-black font-bold rounded-2xl hover:bg-[#7ABFB9] transition-colors"
+              className="btn-primary px-10 py-4 !rounded-full text-base transition-transform hover:scale-102"
             >
               تواصل معنا — Contact Us
             </Link>
             <Link
               href="/blog"
-              className="px-10 py-4 border border-white/15 text-white/60 font-mono text-sm rounded-2xl hover:border-white/30 hover:text-white transition-colors"
+              className="px-10 py-4 border border-white/20 text-white/70 font-mono text-sm rounded-full hover:border-[var(--bsmc-gold)] hover:text-white transition-colors"
             >
               ← المزيد من المقالات
             </Link>

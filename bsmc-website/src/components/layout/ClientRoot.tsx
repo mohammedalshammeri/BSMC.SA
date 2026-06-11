@@ -8,7 +8,6 @@ import Footer from '@/components/layout/Footer'
 import CustomCursor from '@/components/ui/CustomCursor'
 import LenisProvider from '@/components/layout/LenisProvider'
 import LoadingScreen from '@/components/ui/LoadingScreen'
-import GlobalCanvas from '@/components/3d/GlobalCanvas'
 import PageTransition from '@/components/ui/PageTransition'
 import WhatsAppButton from '@/components/ui/WhatsAppButton'
 import AwatifChat from '@/components/ui/AwatifChat'
@@ -35,7 +34,6 @@ export default function ClientRoot({ children }: { children: React.ReactNode }) 
         <PageTransition />
         <CustomCursor />
         <Navigation />
-        <GlobalCanvas />
         <main
           style={{
             opacity: loaded ? 1 : 0,

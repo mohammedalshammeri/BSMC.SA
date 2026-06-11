@@ -1,7 +1,4 @@
-import { readFileSync, writeFileSync } from 'fs'
-import { join } from 'path'
-
-const FILE = join(process.cwd(), 'public', 'data', 'notifications.json')
+import { getData, setData } from './db'
 
 export type Notification = {
   id: string
@@ -13,24 +10,33 @@ export type Notification = {
   createdAt: string
 }
 
-function readNotifs(): Notification[] {
-  try {
-    const raw = readFileSync(FILE, 'utf-8').trim()
-    return raw ? JSON.parse(raw) : []
-  } catch { return [] }
+export type NotificationInput =
+  Omit<Notification, 'id' | 'read' | 'createdAt'> &
+  Partial<Pick<Notification, 'id' | 'read' | 'createdAt'>>
+
+export async function getNotifications(limit?: number): Promise<Notification[]> {
+  const notifs = await getData('notifications') as Notification[]
+  const sorted = Array.isArray(notifs)
+    ? [...notifs].sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''))
+    : []
+  return typeof limit === 'number' ? sorted.slice(0, limit) : sorted
 }
 
-export function createNotification(n: Omit<Notification, 'id' | 'read' | 'createdAt'>) {
+export async function saveNotifications(data: Notification[]): Promise<void> {
+  await setData('notifications', data)
+}
+
+export async function createNotification(n: NotificationInput): Promise<void> {
   try {
-    const notifs = readNotifs()
+    const notifs = await getNotifications()
     const entry: Notification = {
       ...n,
-      id: `notif_${Date.now()}`,
-      read: false,
-      createdAt: new Date().toISOString(),
+      id: n.id ?? `notif_${Date.now()}`,
+      read: n.read ?? false,
+      createdAt: n.createdAt ?? new Date().toISOString(),
     }
     // Keep at most 200 notifications
-    const updated = [entry, ...notifs].slice(0, 200)
-    writeFileSync(FILE, JSON.stringify(updated, null, 2), 'utf-8')
+    const updated = [entry, ...notifs.filter(item => item.id !== entry.id)].slice(0, 200)
+    await saveNotifications(updated)
   } catch { /* non-critical */ }
 }

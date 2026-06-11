@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import { cn } from '@/lib/utils'
+import { deleteAdminItem, upsertAdminItem } from '@/lib/adminDataClient'
 
 /* ── Types ──────────────────────────────────────────────────── */
 type AttendanceStatus = 'present' | 'absent' | 'late' | 'early_leave' | 'holiday' | 'weekend'
@@ -67,12 +68,6 @@ export default function AttendancePage() {
 
   useEffect(() => { load() }, [load])
 
-  const saveData = async (list: Attendance[]) => {
-    await fetch('/api/admin/data?section=hr_attendance', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(list),
-    })
-  }
-
   /* month navigation */
   const prevMonth = () => { if (month === 0) { setYear(y => y - 1); setMonth(11) } else setMonth(m => m - 1) }
   const nextMonth = () => { if (month === 11) { setYear(y => y + 1); setMonth(0) } else setMonth(m => m + 1) }
@@ -133,20 +128,27 @@ export default function AttendancePage() {
 
   const handleSubmit = async (ev: React.FormEvent) => {
     ev.preventDefault(); setSaving(true)
-    let updated: Attendance[]
-    if (editRec) {
-      updated = attendance.map(a => a.id === editRec.id ? { ...a, ...form } : a)
-    } else {
-      // Remove existing for same emp+date then add new
-      const filtered = attendance.filter(a => !(a.employeeId === form.employeeId && a.date === form.date))
-      updated = [...filtered, { ...form, id: Date.now().toString() }]
+    try {
+      const existing = attendance.find(a => a.employeeId === form.employeeId && a.date === form.date)
+      const item: Attendance = editRec
+        ? { ...editRec, ...form }
+        : { ...form, id: existing?.id ?? Date.now().toString() }
+      const saved = await upsertAdminItem('hr_attendance', item)
+      setAttendance(prev => {
+        const withoutDuplicate = prev.filter(a => !(a.employeeId === saved.employeeId && a.date === saved.date && a.id !== saved.id))
+        return withoutDuplicate.some(a => a.id === saved.id)
+          ? withoutDuplicate.map(a => a.id === saved.id ? saved : a)
+          : [...withoutDuplicate, saved]
+      })
+      setShowModal(false)
+    } finally {
+      setSaving(false)
     }
-    await saveData(updated); setAttendance(updated); setSaving(false); setShowModal(false)
   }
 
   const deleteRec = async (id: string) => {
-    const updated = attendance.filter(a => a.id !== id)
-    await saveData(updated); setAttendance(updated)
+    await deleteAdminItem('hr_attendance', id)
+    setAttendance(prev => prev.filter(a => a.id !== id))
   }
 
   /* bulk mark: set all active employees for a day */
@@ -154,13 +156,17 @@ export default function AttendancePage() {
     let updated = [...attendance]
     for (const emp of activeEmps) {
       const existing = updated.find(a => a.employeeId === emp.id && a.date === bulkDate)
+      const item: Attendance = existing
+        ? { ...existing, status }
+        : { id: `${Date.now()}-${emp.id}`, employeeId: emp.id, date: bulkDate, checkIn: status === 'present' ? '09:00' : '', checkOut: status === 'present' ? '17:00' : '', status, lateMinutes: 0, overtimeHours: 0, notes: '' }
+      const saved = await upsertAdminItem('hr_attendance', item)
       if (existing) {
-        updated = updated.map(a => a.id === existing.id ? { ...a, status } : a)
+        updated = updated.map(a => a.id === existing.id ? saved : a)
       } else {
-        updated.push({ id: `${Date.now()}-${emp.id}`, employeeId: emp.id, date: bulkDate, checkIn: status === 'present' ? '09:00' : '', checkOut: status === 'present' ? '17:00' : '', status, lateMinutes: 0, overtimeHours: 0, notes: '' })
+        updated.push(saved)
       }
     }
-    await saveData(updated); setAttendance(updated); setShowBulk(false)
+    setAttendance(updated); setShowBulk(false)
   }
 
   /* export attendance CSV for current view */
@@ -305,7 +311,7 @@ export default function AttendancePage() {
 
       {/* Bulk Modal */}
       {showBulk && (
-        <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center px-4">
+        <div className="fixed inset-0 bg-white/70 backdrop-blur-sm z-50 flex items-center justify-center px-4">
           <div className="bg-[#181824] border border-white/[0.12] rounded-2xl w-full max-w-sm p-6" dir="rtl">
             <div className="flex justify-between items-center mb-4">
               <h2 className="text-white font-bold">تسجيل جماعي</h2>
@@ -332,7 +338,7 @@ export default function AttendancePage() {
 
       {/* Add/Edit Modal */}
       {showModal && (
-        <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center px-4">
+        <div className="fixed inset-0 bg-white/70 backdrop-blur-sm z-50 flex items-center justify-center px-4">
           <div className="bg-[#181824] border border-white/[0.12] rounded-2xl w-full max-w-md p-6" dir="rtl">
             <div className="flex justify-between items-center mb-5">
               <h2 className="text-white font-bold">{editRec ? 'تعديل السجل' : 'تسجيل حضور'}</h2>

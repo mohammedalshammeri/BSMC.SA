@@ -1,10 +1,27 @@
-import { SignJWT, jwtVerify } from 'jose'
 import { randomBytes, scryptSync, timingSafeEqual } from 'crypto'
 import { db } from './db'
 import { users as usersTable } from './schema'
 import { eq } from 'drizzle-orm'
+import {
+  type UserRole,
+  SECTION_ACCESS,
+  ROLE_SECTIONS,
+  ALLOWED_DATA_SECTIONS,
+  isAllowedDataSection,
+  canAccessSection,
+} from './permissions'
+import { type JWTPayload, signToken, verifyToken } from './jwt'
 
-export type UserRole = 'superadmin' | 'admin' | 'manager' | 'employee'
+export type { UserRole, JWTPayload }
+export {
+  SECTION_ACCESS,
+  ROLE_SECTIONS,
+  ALLOWED_DATA_SECTIONS,
+  isAllowedDataSection,
+  canAccessSection,
+  signToken,
+  verifyToken,
+}
 
 export interface AdminUser {
   id: string
@@ -16,50 +33,6 @@ export interface AdminUser {
   createdAt: string
 }
 
-export interface JWTPayload {
-  id: string
-  username: string
-  name: string
-  role: UserRole
-}
-
-// Sections each role can see in the nav
-export const ROLE_SECTIONS: Record<UserRole, string[]> = {
-  superadmin: ['users', 'content', 'inbox', 'crm', 'finance'],
-  admin:      ['content', 'inbox', 'crm', 'finance'],
-  manager:    ['inbox', 'crm', 'finance'],
-  employee:   ['inbox'],
-}
-
-// Data section names → allowed roles
-export const SECTION_ACCESS: Record<string, UserRole[]> = {
-  tech:              ['superadmin', 'admin'],
-  marketing:         ['superadmin', 'admin'],
-  events:            ['superadmin', 'admin'],
-  blog:              ['superadmin', 'admin'],
-  careers:           ['superadmin', 'admin'],
-  applications:      ['superadmin', 'admin', 'manager', 'employee'],
-  leads:             ['superadmin', 'admin', 'manager', 'employee'],
-  crm_clients:       ['superadmin', 'admin', 'manager'],
-  crm_deals:         ['superadmin', 'admin', 'manager'],
-  crm_activities:    ['superadmin', 'admin', 'manager'],
-  crm_tasks:         ['superadmin', 'admin', 'manager'],
-  finance_quotes:    ['superadmin', 'admin', 'manager'],
-  finance_contracts: ['superadmin', 'admin', 'manager'],
-  finance_invoices:  ['superadmin', 'admin', 'manager'],
-  social_posts:      ['superadmin', 'admin'],
-  hr_employees:      ['superadmin', 'admin', 'manager'],
-  hr_attendance:     ['superadmin', 'admin', 'manager'],
-  hr_leaves:         ['superadmin', 'admin', 'manager'],
-  hr_payroll:        ['superadmin', 'admin'],
-  hr_performance:    ['superadmin', 'admin', 'manager'],
-}
-
-const JWT_SECRET = new TextEncoder().encode(
-  process.env.JWT_SECRET || 'bsmc-jwt-change-in-production-2026'
-)
-
-/* ── DB-backed user store ──────────────────────────────── */
 export async function getUsers(): Promise<AdminUser[]> {
   const rows = await db.select().from(usersTable)
   return rows.map(r => ({
@@ -74,7 +47,6 @@ export async function getUsers(): Promise<AdminUser[]> {
 }
 
 export async function saveUsers(users: AdminUser[]): Promise<void> {
-  // Sync: upsert each user, delete any removed
   for (const u of users) {
     await db.insert(usersTable).values({
       id:           u.id,
@@ -95,7 +67,6 @@ export async function saveUsers(users: AdminUser[]): Promise<void> {
     })
   }
 
-  // Delete any users in DB that are no longer in the list
   const ids = users.map(u => u.id)
   if (ids.length > 0) {
     const existing = await db.select({ id: usersTable.id }).from(usersTable)
@@ -104,7 +75,6 @@ export async function saveUsers(users: AdminUser[]): Promise<void> {
       await db.delete(usersTable).where(eq(usersTable.id, id))
     }
   } else {
-    // If empty list passed, remove all users
     await db.delete(usersTable)
   }
 }
@@ -125,27 +95,5 @@ export function verifyPassword(password: string, stored: string): boolean {
     return timingSafeEqual(hashBuf, derived)
   } catch {
     return false
-  }
-}
-
-export async function signToken(payload: JWTPayload): Promise<string> {
-  return new SignJWT(payload as unknown as Record<string, unknown>)
-    .setProtectedHeader({ alg: 'HS256' })
-    .setExpirationTime('8h')
-    .setIssuedAt()
-    .sign(JWT_SECRET)
-}
-
-export async function verifyToken(token: string): Promise<JWTPayload | null> {
-  try {
-    const { payload } = await jwtVerify(token, JWT_SECRET)
-    return {
-      id:       payload.id as string,
-      username: payload.username as string,
-      name:     payload.name as string,
-      role:     payload.role as UserRole,
-    }
-  } catch {
-    return null
   }
 }

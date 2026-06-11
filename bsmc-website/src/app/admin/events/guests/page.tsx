@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
+import { syncAdminItems } from '@/lib/adminDataClient'
 
 /* ── Types ─────────────────────────────────────────────── */
 type Guest = {
@@ -100,9 +101,7 @@ export default function EvtGuestsPage() {
   useEffect(() => { load() }, [load])
 
   const persist = async (list: Guest[]) => {
-    await fetch('/api/admin/data?section=evt_guests', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(list),
-    })
+    await syncAdminItems('evt_guests', guests, list)
   }
 
   const openAdd = () => { setForm(emptyGuest()); setEditItem(null); setShowModal(true) }
@@ -299,7 +298,7 @@ export default function EvtGuestsPage() {
 
       {/* Modal */}
       {showModal && (
-        <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-start justify-center px-4 overflow-y-auto py-8">
+        <div className="fixed inset-0 bg-white/70 backdrop-blur-sm z-50 flex items-start justify-center px-4 overflow-y-auto py-8">
           <div className="bg-[#181824] border border-white/[0.12] rounded-2xl w-full max-w-2xl shadow-2xl" dir="rtl">
             <div className="flex items-center justify-between p-6 border-b border-white/[0.06]">
               <h2 className="text-white font-bold">{editItem ? 'تعديل الضيف' : 'إضافة ضيف جديد'}</h2>

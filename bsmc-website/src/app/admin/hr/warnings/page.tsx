@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
+import { deleteAdminItem, upsertAdminItem } from '@/lib/adminDataClient'
 
 /* ── Types ──────────────────────────────────────────────── */
 type WarnType = 'verbal' | 'written' | 'final' | 'suspension' | 'other'
@@ -49,27 +50,29 @@ export default function WarningsPage() {
   }, [])
   useEffect(() => { load() }, [load])
 
-  const persist = (list: Warning[]) => fetch('/api/admin/data?section=hr_warnings', {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(list),
-  })
-
   const handleSubmit = async (ev: React.FormEvent) => {
     ev.preventDefault(); setSaving(true)
-    const next = editItem
-      ? warnings.map(w => w.id === editItem.id ? { ...editItem, ...form } : w)
-      : [...warnings, { ...form, id: Date.now().toString(), createdAt: new Date().toISOString() }]
-    await persist(next); setWarnings(next); setSaving(false); setShowModal(false)
+    try {
+      const item: Warning = editItem
+        ? { ...editItem, ...form }
+        : { ...form, id: Date.now().toString(), createdAt: new Date().toISOString() }
+      const saved = await upsertAdminItem('hr_warnings', item)
+      setWarnings(prev => editItem ? prev.map(w => w.id === saved.id ? saved : w) : [...prev, saved])
+      setShowModal(false)
+    } finally {
+      setSaving(false)
+    }
   }
 
   const toggleAck = async (w: Warning) => {
-    const next = warnings.map(x => x.id === w.id ? { ...x, acknowledged: !x.acknowledged } : x)
-    await persist(next); setWarnings(next)
+    const saved = await upsertAdminItem('hr_warnings', { ...w, acknowledged: !w.acknowledged })
+    setWarnings(prev => prev.map(x => x.id === w.id ? saved : x))
   }
 
   const del = async (id: string) => {
     if (!confirm('حذف هذا الإنذار؟')) return
-    const next = warnings.filter(w => w.id !== id)
-    await persist(next); setWarnings(next)
+    await deleteAdminItem('hr_warnings', id)
+    setWarnings(prev => prev.filter(w => w.id !== id))
   }
 
   const f = (k: string, v: string | boolean) => setForm(p => ({ ...p, [k]: v }))
@@ -161,7 +164,7 @@ export default function WarningsPage() {
 
       {/* Modal */}
       {showModal && (
-        <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center px-4">
+        <div className="fixed inset-0 bg-white/70 backdrop-blur-sm z-50 flex items-center justify-center px-4">
           <div className="bg-[#181824] border border-white/[0.12] rounded-2xl w-full max-w-md shadow-2xl" dir="rtl">
             <div className="flex items-center justify-between p-6 border-b border-white/[0.06]">
               <h2 className="text-white font-bold">{editItem ? 'تعديل الإنذار' : 'إضافة إنذار جديد'}</h2>

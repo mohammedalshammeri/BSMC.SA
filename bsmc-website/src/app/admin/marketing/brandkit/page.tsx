@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react'
 import { cn } from '@/lib/utils'
+import { syncAdminItems } from '@/lib/adminDataClient'
 
 /* ── Types ─────────────────────────────────────────────── */
 type ColorSwatch = { name: string; hex: string; usage: string }
@@ -142,9 +143,7 @@ export default function BrandKitPage() {
   useEffect(() => { load() }, [load])
 
   const persist = async (list: BrandKit[]) => {
-    await fetch('/api/admin/data?section=mkt_brandkit', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(list),
-    })
+    await syncAdminItems('mkt_brandkit', kits, list)
   }
 
   const openAdd = () => { setForm(empty()); setEditItem(null); setShowModal(true) }
@@ -224,7 +223,7 @@ export default function BrandKitPage() {
 
       {/* Modal */}
       {showModal && (
-        <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-start justify-center px-4 overflow-y-auto py-8">
+        <div className="fixed inset-0 bg-white/70 backdrop-blur-sm z-50 flex items-start justify-center px-4 overflow-y-auto py-8">
           <div className="bg-[#181824] border border-white/[0.12] rounded-2xl w-full max-w-2xl shadow-2xl" dir="rtl">
             <div className="flex items-center justify-between p-6 border-b border-white/[0.06]">
               <h2 className="text-white font-bold">{editItem ? `تعديل: ${editItem.clientName}` : 'Brand Kit جديد'}</h2>

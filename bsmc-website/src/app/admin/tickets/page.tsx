@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react'
 import { cn } from '@/lib/utils'
+import { syncAdminItems } from '@/lib/adminDataClient'
 
 /* ── Types ──────────────────────────────────────────────── */
 type Ticket = {
@@ -62,7 +63,7 @@ export default function TicketsPage() {
   useEffect(() => { load() }, [load])
 
   const save = async (list: Ticket[]) => {
-    await fetch('/api/admin/data?section=tickets', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(list) })
+    await syncAdminItems('tickets', tickets, list)
   }
 
   const createTicket = async () => {
@@ -170,7 +171,7 @@ export default function TicketsPage() {
       {/* View Ticket Drawer */}
       {viewTicket && (
         <>
-          <div className="fixed inset-0 bg-black/40 z-40" onClick={() => setViewTicket(null)} />
+          <div className="fixed inset-0 bg-white/40 z-40" onClick={() => setViewTicket(null)} />
           <div className="fixed top-0 left-0 h-full w-full max-w-lg bg-white border-r border-slate-200 z-50 overflow-y-auto shadow-xl" dir="rtl">
             <div className="p-6">
               <div className="flex items-center justify-between mb-6">
@@ -222,7 +223,7 @@ export default function TicketsPage() {
 
       {/* Create Ticket Modal */}
       {showModal && (
-        <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center px-4">
+        <div className="fixed inset-0 bg-white/40 backdrop-blur-sm z-50 flex items-center justify-center px-4">
           <div className="bg-white border border-slate-200 rounded-3xl w-full max-w-md p-6 shadow-xl" dir="rtl">
             <div className="flex items-center justify-between mb-5">
               <h2 className="text-lg font-bold text-slate-800">تذكرة جديدة</h2>

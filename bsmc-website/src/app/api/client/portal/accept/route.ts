@@ -1,19 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { readFileSync, writeFileSync } from 'fs'
-import { join } from 'path'
 import { createNotification } from '@/lib/notifications'
-
-const DATA = join(process.cwd(), 'public', 'data')
-
-function readJSON<T>(file: string): T[] {
-  try {
-    const raw = readFileSync(join(DATA, file), 'utf-8').trim()
-    return raw ? JSON.parse(raw) : []
-  } catch { return [] }
-}
-function writeJSON(file: string, data: unknown) {
-  writeFileSync(join(DATA, file), JSON.stringify(data, null, 2), 'utf-8')
-}
+import { getData, setData } from '@/lib/db'
 
 type Client = { id: string; name: string; email: string; portalToken?: string }
 type Quote = { id: string; number: string; clientName: string; clientEmail?: string; status: string }
@@ -29,7 +16,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'بيانات ناقصة' }, { status: 400 })
   }
   // Validate token
-  const clients = readJSON<Client>('crm_clients.json')
+  const clients = await getData('crm_clients') as Client[]
   const client = clients.find(c => c.portalToken === token)
   if (!client) {
     return NextResponse.json({ error: 'رمز غير صالح' }, { status: 403 })
@@ -39,7 +26,7 @@ export async function POST(req: NextRequest) {
   const clientEmail = client.email.trim().toLowerCase()
 
   if (docType === 'quote') {
-    const quotes = readJSON<Quote>('finance_quotes.json')
+    const quotes = await getData('finance_quotes') as Quote[]
     const q = quotes.find(q => q.id === docId)
     if (!q) return NextResponse.json({ error: 'عرض السعر غير موجود' }, { status: 404 })
 
@@ -53,9 +40,9 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'لا يمكن قبول عرض بهذه الحالة' }, { status: 400 })
     }
 
-    writeJSON('finance_quotes.json', quotes.map(item => item.id === docId ? { ...item, status: 'accepted' } : item))
+    await setData('finance_quotes', quotes.map(item => item.id === docId ? { ...item, status: 'accepted' } : item))
 
-    createNotification({
+    await createNotification({
       icon: '✅',
       title: 'قبول عرض سعر',
       body: `${client.name} قبل عرض السعر ${q.number}`,
@@ -65,7 +52,7 @@ export async function POST(req: NextRequest) {
   }
 
   if (docType === 'contract') {
-    const contracts = readJSON<Contract>('finance_contracts.json')
+    const contracts = await getData('finance_contracts') as Contract[]
     const c = contracts.find(c => c.id === docId)
     if (!c) return NextResponse.json({ error: 'العقد غير موجود' }, { status: 404 })
 
@@ -78,9 +65,9 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'لا يمكن تفعيل هذا العقد' }, { status: 400 })
     }
 
-    writeJSON('finance_contracts.json', contracts.map(item => item.id === docId ? { ...item, status: 'active' } : item))
+    await setData('finance_contracts', contracts.map(item => item.id === docId ? { ...item, status: 'active' } : item))
 
-    createNotification({
+    await createNotification({
       icon: '📝',
       title: 'قبول عقد',
       body: `${client.name} وافق على العقد ${c.number}`,

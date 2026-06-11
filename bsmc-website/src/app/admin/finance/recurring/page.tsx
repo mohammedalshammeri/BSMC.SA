@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
+import { deleteAdminItem, upsertAdminItem } from '@/lib/adminDataClient'
 
 /* ── Types ─────────────────────────────────────────────── */
 type LineItem = { description: string; quantity: number; unitPrice: number }
@@ -115,33 +116,24 @@ export default function RecurringInvoicesPage() {
   }, [])
   useEffect(() => { load() }, [load])
 
-  const persist = (list: RecurringInvoice[]) =>
-    fetch('/api/admin/data?section=finance_recurring_invoices', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(list),
-    })
-
   /* ── Submit form ── */
   const handleSubmit = async (ev: React.FormEvent) => {
     ev.preventDefault()
     setSaving(true)
-    // auto-set nextDueDate from startDate + freq if creating
-    const formWithNext = {
-      ...form,
-      nextDueDate: form.nextDueDate || nextDate(form.startDate, form.frequency),
+    try {
+      const formWithNext = {
+        ...form,
+        nextDueDate: form.nextDueDate || nextDate(form.startDate, form.frequency),
+      }
+      const item: RecurringInvoice = editItem
+        ? { ...editItem, ...formWithNext }
+        : { ...formWithNext, id: Date.now().toString(), createdAt: new Date().toISOString(), lastGeneratedAt: '', timesGenerated: 0 }
+      const saved = await upsertAdminItem('finance_recurring_invoices', item)
+      setRecords(prev => editItem ? prev.map(r => r.id === saved.id ? saved : r) : [...prev, saved])
+      setShowModal(false)
+    } finally {
+      setSaving(false)
     }
-    const next = editItem
-      ? records.map(r => r.id === editItem.id ? { ...editItem, ...formWithNext } : r)
-      : [...records, {
-          ...formWithNext,
-          id: Date.now().toString(),
-          createdAt: new Date().toISOString(),
-          lastGeneratedAt: '',
-          timesGenerated: 0,
-        }]
-    await persist(next)
-    setRecords(next)
-    setSaving(false)
-    setShowModal(false)
   }
 
   /* ── Generate invoice now ── */
@@ -168,20 +160,16 @@ export default function RecurringInvoicesPage() {
         relatedQuote: '',
         createdAt: new Date().toISOString(),
       }
-      await fetch('/api/admin/data?section=finance_invoices', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify([...invoices, newInv]),
-      })
+      await upsertAdminItem('finance_invoices', newInv)
       // update recurring record
-      const updated = records.map(r => r.id === rec.id ? {
-        ...r,
+      const updatedRec: RecurringInvoice = {
+        ...rec,
         lastGeneratedAt: new Date().toISOString(),
-        timesGenerated: (r.timesGenerated || 0) + 1,
+        timesGenerated: (rec.timesGenerated || 0) + 1,
         nextDueDate: nextDate(today, rec.frequency),
-      } : r)
-      await persist(updated)
-      setRecords(updated)
+      }
+      const savedRec = await upsertAdminItem('finance_recurring_invoices', updatedRec)
+      setRecords(prev => prev.map(r => r.id === rec.id ? savedRec : r))
       setGenerated(newInv.number)
       setTimeout(() => setGenerated(null), 4000)
     } catch { /* silent fail */ }
@@ -190,14 +178,16 @@ export default function RecurringInvoicesPage() {
 
   /* ── Toggle status ── */
   const toggleStatus = async (id: string, status: RecurringInvoice['status']) => {
-    const next = records.map(r => r.id === id ? { ...r, status } : r)
-    await persist(next); setRecords(next)
+    const current = records.find(r => r.id === id)
+    if (!current) return
+    const saved = await upsertAdminItem('finance_recurring_invoices', { ...current, status })
+    setRecords(prev => prev.map(r => r.id === id ? saved : r))
   }
 
   const del = async (id: string) => {
     if (!confirm('حذف هذا القالب المتكرر؟')) return
-    const next = records.filter(r => r.id !== id)
-    await persist(next); setRecords(next)
+    await deleteAdminItem('finance_recurring_invoices', id)
+    setRecords(prev => prev.filter(r => r.id !== id))
   }
 
   const f = (k: string, v: unknown) => setForm(p => ({ ...p, [k]: v }))
@@ -396,7 +386,7 @@ export default function RecurringInvoicesPage() {
 
       {/* Modal */}
       {showModal && (
-        <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center px-4">
+        <div className="fixed inset-0 bg-white/70 backdrop-blur-sm z-50 flex items-center justify-center px-4">
           <div className="bg-[#181824] border border-white/[0.12] rounded-2xl w-full max-w-2xl shadow-2xl max-h-[90vh] overflow-y-auto" dir="rtl">
             <div className="flex items-center justify-between p-6 border-b border-white/[0.06] sticky top-0 bg-[#181824] z-10">
               <h2 className="text-white font-bold">{editItem ? 'تعديل القالب المتكرر' : 'قالب فاتورة متكررة جديد'}</h2>

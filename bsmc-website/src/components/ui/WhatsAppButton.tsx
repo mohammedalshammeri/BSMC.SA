@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 
-const WHATSAPP_NUMBER = '966500000000'
+const WHATSAPP_NUMBER = '966533315940'
 const WHATSAPP_MESSAGE = 'مرحباً، أود الاستفسار عن خدمات BSMC'
 
 export default function WhatsAppButton() {
@@ -18,7 +18,7 @@ export default function WhatsAppButton() {
       aria-label="تواصل معنا على واتساب"
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
-      className="fixed bottom-6 left-6 z-50 flex items-center gap-3 group"
+      className="fixed bottom-24 left-4 z-50 flex items-center gap-3 group md:bottom-6 md:left-6"
     >
       {/* Tooltip */}
       <span
@@ -35,15 +35,15 @@ export default function WhatsAppButton() {
       </span>
 
       {/* Button Circle */}
-      <div className="relative w-14 h-14 bg-[#25D366] rounded-full shadow-lg shadow-[#25D366]/30 flex items-center justify-center transition-all duration-200 group-hover:scale-110 group-hover:shadow-[#25D366]/50 group-hover:shadow-xl">
+      <div className="relative flex h-11 w-11 items-center justify-center rounded-full bg-[#25D366] shadow-lg shadow-[#25D366]/25 transition-all duration-200 group-hover:scale-105 group-hover:shadow-[#25D366]/45 md:h-14 md:w-14">
         {/* Pulse ring */}
         <span className="absolute inset-0 rounded-full bg-[#25D366] animate-ping opacity-30" />
         {/* WhatsApp SVG */}
         <svg
           role="img"
           viewBox="0 0 24 24"
-          width="28"
-          height="28"
+          width="24"
+          height="24"
           fill="white"
           xmlns="http://www.w3.org/2000/svg"
           aria-hidden="true"

@@ -4,6 +4,7 @@ import { useState, useEffect, useMemo } from 'react'
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import type { Repo } from '../../page'
+import { syncAdminItems } from '@/lib/adminDataClient'
 
 /* ── Types ─────────────────────────────────────────────── */
 export interface RepoIssue {
@@ -48,7 +49,7 @@ const inputCls = 'w-full bg-[#0E0E18] border border-white/10 rounded-lg px-3 py-
 /* ── Modal ─────────────────────────────────────────────── */
 function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-white/60 backdrop-blur-sm">
       <div className="bg-[#181824] border border-white/10 rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between p-5 border-b border-white/10">
           <h2 className="text-white font-semibold">{title}</h2>
@@ -87,9 +88,7 @@ export default function IssuesPage() {
   }
 
   async function saveAll(list: RepoIssue[]) {
-    const allRes: RepoIssue[] = await fetch(API('repo_issues')).then(r => r.json())
-    const otherRepos = allRes.filter(i => i.repoId !== id)
-    await fetch(API('repo_issues'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify([...otherRepos, ...list]) })
+    await syncAdminItems('repo_issues', issues, list)
     setIssues(list.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()))
   }
 

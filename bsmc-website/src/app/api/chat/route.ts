@@ -1,9 +1,7 @@
 import { NextRequest } from 'next/server'
-import { readFileSync, writeFileSync } from 'fs'
+import { readFileSync } from 'fs'
 import { join } from 'path'
-
-const DATA_DIR = join(process.cwd(), 'public', 'data')
-const APPOINTMENTS_FILE = join(DATA_DIR, 'appointments.json')
+import { getData, setData } from '@/lib/db'
 
 /* ══════════════════════════════════════════════════════════
    AI Providers — Groq (free) → Gemini (free)
@@ -209,30 +207,30 @@ function loadKnowledge(): string {
   }
 }
 
-function readJSON(file: string): any[] {
+async function readSection(section: string): Promise<any[]> {
   try {
-    return JSON.parse(readFileSync(join(DATA_DIR, file), 'utf-8').trim()) || []
+    return await getData(section) as any[]
   } catch { return [] }
 }
 
-function getContextualData(message: string, agent?: string): string {
+async function getContextualData(message: string, agent?: string): Promise<string> {
   const parts: string[] = []
   const m = message.toLowerCase()
 
   if (agent === 'haifa' || agent === 'secretary' || /موظف|حضور|إجاز|راتب|رواتب|إنذار|أداء|قرض|تعيين/.test(m)) {
-    const emps = readJSON('hr_employees.json')
+    const emps = await readSection('hr_employees')
     parts.push(`\nبيانات الموظفين (${emps.length} موظف):`)
     for (const e of emps.slice(0, 20))
       parts.push(`- ${e.name} (${e.empId}): ${e.department} - ${e.jobTitle} - ${e.status === 'active' ? 'نشط' : e.status}`)
-    const leaves = readJSON('hr_leaves.json')
+    const leaves = await readSection('hr_leaves')
     if (leaves.length) parts.push(`\nالإجازات: ${leaves.length} طلب`)
   }
 
   if (agent === 'secretary' || /عميل|عملاء|صفق|deal|crm/.test(m)) {
-    const clients = readJSON('crm_clients.json')
+    const clients = await readSection('crm_clients')
     parts.push(`\nالعملاء (${clients.length}):`)
     for (const c of clients.slice(0, 15)) parts.push(`- ${c.name || c.company}: ${c.status || ''}`)
-    const deals = readJSON('crm_deals.json')
+    const deals = await readSection('crm_deals')
     if (deals.length) {
       const open = deals.filter((d: any) => d.status !== 'closed_won' && d.status !== 'closed_lost').length
       parts.push(`الصفقات: ${deals.length} (${open} مفتوحة)`)
@@ -240,45 +238,45 @@ function getContextualData(message: string, agent?: string): string {
   }
 
   if (/فاتور|عقد|مال|إيراد|مصروف|فواتير|ربح/.test(m)) {
-    const invoices = readJSON('finance_invoices.json')
+    const invoices = await readSection('finance_invoices')
     const paid = invoices.filter((i: any) => i.status === 'paid').length
     const pending = invoices.filter((i: any) => i.status === 'pending' || i.status === 'sent').length
     const total = invoices.reduce((s: number, i: any) => s + (Number(i.total) || 0), 0)
     parts.push(`\nالفواتير (${invoices.length}): مدفوعة ${paid}, معلقة ${pending}, إجمالي ${total.toLocaleString()} ريال`)
-    const expenses = readJSON('finance_expenses.json')
+    const expenses = await readSection('finance_expenses')
     if (expenses.length) {
       const expTotal = expenses.reduce((s: number, e: any) => s + (Number(e.amount) || 0), 0)
       parts.push(`المصروفات: ${expenses.length} — إجمالي ${expTotal.toLocaleString()} ريال`)
     }
-    const contracts = readJSON('finance_contracts.json')
+    const contracts = await readSection('finance_contracts')
     if (contracts.length) parts.push(`العقود: ${contracts.length} عقد`)
   }
 
   if (/فعالي|حفل|مناسب|حدث|event/.test(m)) {
-    const events = readJSON('events.json')
+    const events = await readSection('events')
     parts.push(`\nالفعاليات (${events.length}):`)
     for (const e of events.slice(0, 10)) parts.push(`- ${e.title || e.name}: ${e.date || ''} - ${e.status || ''}`)
   }
 
   if (/تسويق|حمل|حملات|محتوى|سوشال|منشور/.test(m)) {
-    const campaigns = readJSON('mkt_campaigns.json')
+    const campaigns = await readSection('mkt_campaigns')
     parts.push(`\nالحملات التسويقية (${campaigns.length}):`)
     for (const c of campaigns.slice(0, 10)) parts.push(`- ${c.name || c.title}: ${c.status || ''}`)
   }
 
   if (agent === 'secretary' || /مهم|مهام|task|مشروع/.test(m)) {
-    const tasks = readJSON('tasks.json')
+    const tasks = await readSection('tasks')
     const active = tasks.filter((t: any) => t.status !== 'done' && t.status !== 'completed').length
     parts.push(`\nالمهام (${tasks.length}): ${active} نشطة`)
   }
 
   if (agent === 'secretary') {
     try {
-      const { existsSync, readFileSync } = require('fs')
-      const { join } = require('path')
-      const leadsFile = join(process.cwd(), 'public', 'data', 'leads_capture.txt')
-      if (existsSync(leadsFile)) {
-        const leads = readFileSync(leadsFile, 'utf-8').trim().split('\n').slice(-15).join('\n')
+      const capturedLeads = await readSection('leads_capture')
+      if (capturedLeads.length) {
+        const leads = capturedLeads.slice(-15).map((lead: any) =>
+          `[${lead.createdAt}] Agent: ${lead.agent} | Mode: ${lead.mode} | Found Phone: ${lead.phones?.join(', ')} | Message: ${lead.message}`
+        ).join('\n')
         parts.push(`\n[سجل العملاء الجدد المقتنصين عبر الوكلاء]:\n${leads}`)
       } else {
         parts.push(`\n[سجل العملاء الجدد]: لا يوجد عملاء بعد.`)
@@ -760,20 +758,20 @@ ${liveContext}
    Booking handler
    ══════════════════════════════════════════════════════════ */
 
-function processBooking(text: string): string {
+async function processBooking(text: string): Promise<string> {
   const match = text.match(/\[BOOKING_REQUEST\]\s*الاسم:\s*(.+?)\s*\|\s*الخدمة:\s*(.+?)\s*\|\s*التاريخ:\s*(.+?)\s*\|\s*الوقت:\s*(.+?)(?:\s*\||$)/)
   if (!match) return text
 
   const [, name, service, date, time] = match
   try {
-    const appts = readJSON('appointments.json')
+    const appts = await readSection('appointments')
     appts.push({
       id: `appt_${Date.now()}`, name: name.trim(), email: '', phone: '',
       service: service.trim(), date: date.trim(), time: time.trim(),
       notes: 'محجوز عبر عواطف', status: 'pending', source: 'chat',
       createdAt: new Date().toISOString(),
     })
-    writeFileSync(APPOINTMENTS_FILE, JSON.stringify(appts, null, 2), 'utf-8')
+    await setData('appointments', appts)
   } catch { /* non-critical */ }
 
   return text.replace(/\[BOOKING_REQUEST\].*$/m, '').trim()
@@ -812,22 +810,23 @@ export async function POST(req: NextRequest) {
     const foundPhones = lastMessage.match(phoneRegex);
     if (foundPhones) {
       try {
-        const { appendFileSync, existsSync, mkdirSync } = require('fs');
-        const { join } = require('path');
-        const dataDir = join(process.cwd(), 'public', 'data');
-        if (!existsSync(dataDir)) {
-          mkdirSync(dataDir, { recursive: true });
-        }
-        const leadFile = join(dataDir, 'leads_capture.txt');
-        const timestamp = new Date().toISOString();
-        appendFileSync(leadFile, `[${timestamp}] Agent: ${agent} | Mode: ${mode} | Found Phone: ${foundPhones.join(', ')} | Message: ${lastMessage}\n`);
+        const capturedLeads = await readSection('leads_capture')
+        capturedLeads.push({
+          id: `chat_lead_${Date.now()}`,
+          agent,
+          mode,
+          phones: foundPhones,
+          message: lastMessage,
+          createdAt: new Date().toISOString(),
+        })
+        await setData('leads_capture', capturedLeads.slice(-500))
       } catch (err) {
         console.error('Lead capture error:', err);
       }
     }
 
     const knowledge = loadKnowledge()
-    const liveContext = getContextualData(lastMessage, selectedAgent)
+    const liveContext = await getContextualData(lastMessage, selectedAgent)
 
     const systemPrompt = buildSystemPrompt(knowledge, liveContext, mode, selectedAgent, responseLanguage)
 
@@ -847,9 +846,10 @@ export async function POST(req: NextRequest) {
     // ── Non-streaming mode ─────────────────────────────────
     if (!wantStream) {
       const reply = await callNonStreaming(chatMessages)
+      const replyWithoutBooking = await processBooking(reply)
       const processedReply = responseLanguage === 'ar'
-        ? normalizeArabicReply(processBooking(reply))
-        : processBooking(reply)
+        ? normalizeArabicReply(replyWithoutBooking)
+        : replyWithoutBooking
       return new Response(JSON.stringify({ reply: processedReply, model: GROQ_KEY ? 'groq' : 'gemini' }), {
         headers: { 'Content-Type': 'application/json' },
       })
@@ -885,9 +885,10 @@ export async function POST(req: NextRequest) {
            }), { status: 502, headers: { 'Content-Type': 'application/json' } })
         }
 
+        const fallbackWithoutBooking = await processBooking(fallbackReply)
         const processedReply = responseLanguage === 'ar'
-          ? normalizeArabicReply(processBooking(fallbackReply))
-          : processBooking(fallbackReply)
+          ? normalizeArabicReply(fallbackWithoutBooking)
+          : fallbackWithoutBooking
         return new Response(JSON.stringify({ reply: processedReply, model: 'fallback-non-stream' }), {
           headers: { 'Content-Type': 'application/json' },
         })

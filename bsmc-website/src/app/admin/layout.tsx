@@ -6,6 +6,12 @@ import { usePathname, useRouter } from 'next/navigation'
 import { cn } from '@/lib/utils'
 import { AdminContext } from './context'
 import type { JWTPayload } from './context'
+import {
+  canAccessGroup,
+  canAccessSection,
+  checkAdminRouteAccess,
+} from '@/lib/adminAccess'
+import AccessDenied from '@/components/admin/AccessDenied'
 
 /* ══ SVG Icon ══════════════════════════════════════════════ */
 function Icon({ d, size = 16, className }: { d: string; size?: number; className?: string }) {
@@ -217,21 +223,7 @@ const ROLE_LABELS: Record<string, { ar: string; color: string }> = {
 }
 
 function canSeeGroup(role: string, groupId: string): boolean {
-  if (groupId === 'main')         return true
-  if (groupId === 'quick_access')  return true
-  if (groupId === 'users')         return ['superadmin', 'admin'].includes(role)
-  if (groupId === 'content')       return ['superadmin', 'admin'].includes(role)
-  if (groupId === 'inbox')         return true
-  if (groupId === 'crm')           return ['superadmin', 'admin', 'manager'].includes(role)
-  if (groupId === 'social')        return ['superadmin', 'admin'].includes(role)
-  if (groupId === 'tasks')         return true
-  if (groupId === 'analytics')     return ['superadmin', 'admin', 'manager'].includes(role)
-  if (groupId === 'hr')            return ['superadmin', 'admin', 'manager'].includes(role)
-  if (groupId === 'finance')       return ['superadmin', 'admin', 'manager'].includes(role)
-  if (groupId === 'mkt_tools')     return ['superadmin', 'admin', 'manager'].includes(role)
-  if (groupId === 'evt_tools')     return ['superadmin', 'admin', 'manager'].includes(role)
-  if (groupId === 'engagement')    return ['superadmin', 'admin', 'manager'].includes(role)
-  return false
+  return canAccessGroup(role as JWTPayload['role'], groupId)
 }
 
 /* ══ Login Screen ═══════════════════════════════════════════ */
@@ -372,6 +364,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const [user, setUser]       = useState<JWTPayload | null>(null)
   const [authed, setAuthed]   = useState(false)
   const [checking, setChecking] = useState(true)
+  const [deniedBanner, setDeniedBanner] = useState<string | null>(null)
   const [mobileOpen, setMobileOpen] = useState(false)
   const [collapsed, setCollapsed]   = useState(false)
   const [notifs, setNotifs]         = useState<Notif[]>([])
@@ -397,6 +390,20 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       })
       .finally(() => setChecking(false))
   }, [])
+
+  // Show banner when middleware redirects due to missing permission
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    const params = new URLSearchParams(window.location.search)
+    const denied = params.get('denied')
+    if (denied) {
+      setDeniedBanner(decodeURIComponent(denied))
+      params.delete('denied')
+      const next = params.toString()
+      const clean = `${window.location.pathname}${next ? `?${next}` : ''}`
+      window.history.replaceState({}, '', clean)
+    }
+  }, [pathname])
 
   // Fetch notifications
   useEffect(() => {
@@ -547,7 +554,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   }
 
   const canAccess = (section: string) =>
-    user ? canSeeGroup(user.role, section) : false
+    user ? canAccessSection(user.role, section) : false
+  const routeAccess = user ? checkAdminRouteAccess(pathname, user.role) : { allowed: true }
   const toggleCollapse = () => {
     setCollapsed(c => {
       localStorage.setItem('bsmc_sbar', c ? '0' : '1')
@@ -824,7 +832,13 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
           {/* Nav */}
           <nav className="flex-1 overflow-y-auto py-5 px-3" style={{ scrollbarWidth: 'thin', scrollbarColor: '#CBD5E1 transparent' }}>
-            {NAV_GROUPS.filter(g => canSeeGroup(user!.role, g.id)).map((group, gi) => (
+            {NAV_GROUPS.filter(g => canSeeGroup(user!.role, g.id))
+              .map(g => ({
+                ...g,
+                items: g.items.filter(item => checkAdminRouteAccess(item.href, user!.role).allowed),
+              }))
+              .filter(g => g.items.length > 0)
+              .map((group, gi) => (
               <div
                 key={group.id}
                 className={cn(
@@ -1010,7 +1024,19 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
           {/* Page content */}
           <div className="admin-content flex-1 p-5 md:p-8">
-            {children}
+            {deniedBanner && pathname === '/admin' && (
+              <div className="mb-5 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-amber-900 text-sm font-medium">
+                تم منع الوصول إلى «{deniedBanner}» — لا تملك الصلاحية المطلوبة لهذه الصفحة.
+              </div>
+            )}
+            {!routeAccess.allowed ? (
+              <AccessDenied
+                pageLabel={routeAccess.label}
+                onBack={() => router.push('/admin')}
+              />
+            ) : (
+              children
+            )}
           </div>
         </main>
       </div>

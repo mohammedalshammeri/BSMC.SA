@@ -111,7 +111,7 @@ function getFileIcon(name: string): string {
 /* ── Modal ─────────────────────────────────────────────── */
 function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-white/60 backdrop-blur-sm">
       <div className="bg-[#181824] border border-white/10 rounded-2xl w-full max-w-lg">
         <div className="flex items-center justify-between p-4 border-b border-white/10">
           <h2 className="text-white font-semibold text-sm">{title}</h2>

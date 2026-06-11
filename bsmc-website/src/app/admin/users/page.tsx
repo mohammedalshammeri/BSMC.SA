@@ -239,7 +239,7 @@ export default function UsersPage() {
 
       {/* Modal */}
       {showModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm" onClick={e => e.target === e.currentTarget && setShowModal(false)}>
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-white/70 backdrop-blur-sm" onClick={e => e.target === e.currentTarget && setShowModal(false)}>
           <div className="bg-[#181825] border border-white/15 rounded-2xl p-6 w-full max-w-md shadow-2xl">
             <h2 className="text-white font-black text-lg mb-5">
               {editUser ? `تعديل: ${editUser.name}` : 'إضافة مستخدم جديد'}

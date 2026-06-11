@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
+import { deleteAdminItem, upsertAdminItem } from '@/lib/adminDataClient'
 
 /* ── Types ──────────────────────────────────────────────── */
 type EmailTemplate = {
@@ -63,23 +64,25 @@ export default function EmailTemplatesPage() {
   }, [])
   useEffect(() => { load() }, [load])
 
-  const persist = (list: EmailTemplate[]) => fetch('/api/admin/data?section=crm_email_templates', {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(list),
-  })
-
   const handleSubmit = async (ev: React.FormEvent) => {
     ev.preventDefault(); setSaving(true)
-    const now = new Date().toISOString()
-    const next = editItem
-      ? templates.map(t => t.id === editItem.id ? { ...editItem, ...form, updatedAt: now } : t)
-      : [...templates, { ...form, id: Date.now().toString(), createdAt: now, updatedAt: now }]
-    await persist(next); setTemplates(next); setSaving(false); setShowModal(false)
+    try {
+      const now = new Date().toISOString()
+      const item: EmailTemplate = editItem
+        ? { ...editItem, ...form, updatedAt: now }
+        : { ...form, id: Date.now().toString(), createdAt: now, updatedAt: now }
+      const saved = await upsertAdminItem('crm_email_templates', item)
+      setTemplates(prev => editItem ? prev.map(t => t.id === saved.id ? saved : t) : [...prev, saved])
+      setShowModal(false)
+    } finally {
+      setSaving(false)
+    }
   }
 
   const del = async (id: string) => {
     if (!confirm('حذف هذا القالب؟')) return
-    const next = templates.filter(t => t.id !== id)
-    await persist(next); setTemplates(next)
+    await deleteAdminItem('crm_email_templates', id)
+    setTemplates(prev => prev.filter(t => t.id !== id))
   }
 
   const copyBody = async (text: string, id: string) => {
@@ -185,7 +188,7 @@ export default function EmailTemplatesPage() {
 
       {/* Preview Modal */}
       {preview && (
-        <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center px-4" onClick={() => setPreview(null)}>
+        <div className="fixed inset-0 bg-white/70 backdrop-blur-sm z-50 flex items-center justify-center px-4" onClick={() => setPreview(null)}>
           <div className="bg-[#181824] border border-white/[0.12] rounded-2xl w-full max-w-2xl shadow-2xl" dir="rtl" onClick={e => e.stopPropagation()}>
             <div className="flex items-center justify-between p-6 border-b border-white/[0.06]">
               <div>
@@ -221,7 +224,7 @@ export default function EmailTemplatesPage() {
 
       {/* Edit/Add Modal */}
       {showModal && (
-        <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center px-4">
+        <div className="fixed inset-0 bg-white/70 backdrop-blur-sm z-50 flex items-center justify-center px-4">
           <div className="bg-[#181824] border border-white/[0.12] rounded-2xl w-full max-w-2xl shadow-2xl max-h-[90vh] overflow-y-auto" dir="rtl">
             <div className="flex items-center justify-between p-6 border-b border-white/[0.06] sticky top-0 bg-[#181824] z-10">
               <h2 className="text-white font-bold">{editItem ? 'تعديل القالب' : 'قالب بريد جديد'}</h2>

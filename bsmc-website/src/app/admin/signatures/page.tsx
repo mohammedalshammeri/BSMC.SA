@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { cn } from '@/lib/utils'
+import { syncAdminItems } from '@/lib/adminDataClient'
 
 type SignatureDoc = {
   id: string
@@ -37,7 +38,7 @@ export default function SignaturesPage() {
   useEffect(() => { load() }, [load])
 
   const save = async (list: SignatureDoc[]) => {
-    await fetch('/api/admin/data?section=signatures', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(list) })
+    await syncAdminItems('signatures', docs, list)
   }
 
   const createDoc = async () => {
@@ -219,7 +220,7 @@ export default function SignaturesPage() {
 
       {/* Verification Modal */}
       {verifyDoc && verifyResult && (
-        <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center px-4">
+        <div className="fixed inset-0 bg-white/40 backdrop-blur-sm z-50 flex items-center justify-center px-4">
           <div className="bg-white border border-slate-200 rounded-3xl w-full max-w-md p-6 shadow-xl" dir="rtl">
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-lg font-bold text-slate-800">🔍 التحقق من التوقيعات</h2>
@@ -259,7 +260,7 @@ export default function SignaturesPage() {
 
       {/* Sign Modal */}
       {signDoc && signerIdx >= 0 && (
-        <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center px-4">
+        <div className="fixed inset-0 bg-white/40 backdrop-blur-sm z-50 flex items-center justify-center px-4">
           <div className="bg-white border border-slate-200 rounded-3xl w-full max-w-md p-6 shadow-xl" dir="rtl">
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-lg font-bold text-slate-800">✍️ توقيع</h2>
@@ -282,7 +283,7 @@ export default function SignaturesPage() {
 
       {/* Create Document Modal */}
       {showCreate && (
-        <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center px-4">
+        <div className="fixed inset-0 bg-white/40 backdrop-blur-sm z-50 flex items-center justify-center px-4">
           <div className="bg-white border border-slate-200 rounded-3xl w-full max-w-md p-6 shadow-xl max-h-[80vh] overflow-y-auto" dir="rtl">
             <div className="flex items-center justify-between mb-5">
               <h2 className="text-lg font-bold text-slate-800">مستند جديد</h2>

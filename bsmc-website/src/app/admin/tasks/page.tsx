@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react'
 import { cn } from '@/lib/utils'
+import { syncAdminItems } from '@/lib/adminDataClient'
 
 type Task = {
   id: string
@@ -81,10 +82,7 @@ export default function TasksPage() {
   useEffect(() => { load() }, [load])
 
   const save = async (list: Task[]) => {
-    await fetch('/api/admin/data?section=tasks', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(list),
-    })
+    await syncAdminItems('tasks', tasks, list)
   }
 
   const openAdd = (status: Task['status'] = 'todo') => {
@@ -257,7 +255,7 @@ export default function TasksPage() {
 
       {/* Modal */}
       {showModal && (
-        <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center px-4">
+        <div className="fixed inset-0 bg-white/70 backdrop-blur-sm z-50 flex items-center justify-center px-4">
           <div className="bg-[#181824] border border-white/[0.12] rounded-2xl p-6 w-full max-w-lg shadow-2xl" dir="rtl">
             <div className="flex items-center justify-between mb-5">
               <h2 className="text-white font-bold">{editTask ? 'تعديل المهمة' : 'مهمة جديدة'}</h2>

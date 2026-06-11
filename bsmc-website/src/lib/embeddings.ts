@@ -113,46 +113,6 @@ function loadChunks(): KnowledgeChunk[] {
     }
   } catch { /* */ }
 
-  // Load live data summaries
-  const DATA = join(process.cwd(), 'public', 'data')
-  const sections: { file: string; category: string; summarize: (items: any[]) => string }[] = [
-    {
-      file: 'hr_employees.json', category: 'hr',
-      summarize: (items) => {
-        const active = items.filter(e => e.status === 'active').length
-        const depts = [...new Set(items.map(e => e.department))].filter(Boolean)
-        return `الموظفين: ${items.length} موظف — ${active} نشط — الأقسام: ${depts.join('، ')}`
-      }
-    },
-    {
-      file: 'finance_invoices.json', category: 'finance',
-      summarize: (items) => {
-        const paid = items.filter(i => i.status === 'paid').length
-        const total = items.reduce((s: number, i: any) => s + (Number(i.total) || 0), 0)
-        return `الفواتير: ${items.length} — مدفوعة: ${paid} — إجمالي: ${total.toLocaleString()} ريال`
-      }
-    },
-    {
-      file: 'events.json', category: 'events',
-      summarize: (items) => `الفعاليات: ${items.length} فعالية — ${items.map(e => e.title || e.name).join('، ')}`
-    },
-  ]
-
-  for (const sec of sections) {
-    try {
-      const raw = readFileSync(join(DATA, sec.file), 'utf-8').trim()
-      const items = raw ? JSON.parse(raw) : []
-      if (items.length > 0) {
-        chunks.push({
-          id: `data_${sec.category}`,
-          category: sec.category,
-          content: sec.summarize(items),
-          tokens: [],
-        })
-      }
-    } catch { /* */ }
-  }
-
   // Tokenize all chunks
   for (const chunk of chunks) {
     chunk.tokens = tokenize(chunk.content)

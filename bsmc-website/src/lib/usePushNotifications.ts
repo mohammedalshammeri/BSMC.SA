@@ -31,7 +31,7 @@ export function usePushNotifications() {
       if (!reg) { setLoading(false); return false }
 
       // Use a VAPID-less subscription for local notifications
-      let sub = await reg.pushManager.getSubscription()
+      const sub = await reg.pushManager.getSubscription()
       if (!sub) {
         // For local push, we just register the SW — browser notifications via SW
         // Without a VAPID key, we use the Notification API directly

@@ -3,31 +3,23 @@
 import { useState, FormEvent } from 'react'
 import { useLanguage } from '@/context/LanguageContext'
 import { cn } from '@/lib/utils'
-import MagneticButton from '@/components/ui/MagneticButton'
 
 function InputField({
-  label, name, type = 'text', required = false, isRTL,
+  label, name, type = 'text', required = false, isRTL, placeholder
 }: {
-  label: string; name: string; type?: string; required?: boolean; isRTL: boolean
+  label: string; name: string; type?: string; required?: boolean; isRTL: boolean; placeholder?: string
 }) {
   return (
-    <div className="group">
-      <label className={cn(
-        'block font-mono text-xs tracking-widest text-[#b4b4b4] uppercase mb-2',
-        isRTL && 'text-right'
-      )}>
-        {label} {required && <span className="text-[#63A59F]">*</span>}
+    <div className="group w-full">
+      <label className={cn('form-label block')}>
+        {label} {required && <span className="text-[var(--bsmc-modern-teal)] text-lg">*</span>}
       </label>
       <input
         type={type}
         name={name}
+        placeholder={placeholder}
         required={required}
-        className={cn(
-          'w-full bg-transparent border-b border-white/20 pb-3 pt-1',
-          'text-white placeholder-white/30 outline-none',
-          'focus:border-[#63A59F] transition-colors duration-300',
-          isRTL ? 'text-right font-arabic' : ''
-        )}
+        className={cn('input-field', isRTL && 'font-arabic')}
       />
     </div>
   )
@@ -39,38 +31,42 @@ function SelectField({
   label: string; name: string; options: string[]; required?: boolean; isRTL: boolean
 }) {
   return (
-    <div>
-      <label className={cn(
-        'block font-mono text-xs tracking-widest text-[#b4b4b4] uppercase mb-2',
-        isRTL && 'text-right'
-      )}>
-        {label}
+    <div className="group w-full">
+      <label className={cn('form-label block')}>
+        {label} {required && <span className="text-[var(--bsmc-modern-teal)] text-lg">*</span>}
       </label>
       <select
         name={name}
         required={required}
-        className={cn(
-          'w-full bg-[#103D47] border-b border-white/20 pb-3 pt-1',
-          'text-white outline-none cursor-pointer',
-          'focus:border-[#63A59F] transition-colors duration-300',
-          isRTL ? 'text-right font-arabic' : ''
-        )}
+        className={cn('input-field cursor-pointer appearance-none', isRTL && 'font-arabic')}
         defaultValue=""
       >
-        <option value="" disabled className="bg-[#103D47]">—</option>
+        <option value="" disabled>— {isRTL ? 'اختر...' : 'Select...'} —</option>
         {options.map(opt => (
-          <option key={opt} value={opt} className="bg-[#103D47]">{opt}</option>
+          <option key={opt} value={opt}>{opt}</option>
         ))}
       </select>
     </div>
   )
 }
 
-export default function ContactPage() {
+export default function ContactPageContent() {
   const { t, isRTL } = useLanguage()
   const c = t.contact
   const [submitted, setSubmitted] = useState(false)
   const [loading, setLoading] = useState(false)
+  
+  // Custom states for interactive round-pill selectors (optional & luxurious UX)
+  const [preferredTime, setPreferredTime] = useState<string>('')
+  const [responseWindow, setResponseWindow] = useState<string>('')
+
+  const timeOptions = isRTL
+    ? ['صباحاً (٩ – ١٢ص)', 'ظهراً (١٢ – ٣م)', 'عصراً (٣ – ٦م)', 'مساءً (٦ – ٩م)', 'أي وقت مناسب']
+    : ['Morning (9 – 12)', 'Noon (12 – 3 PM)', 'Afternoon (3 – 6 PM)', 'Evening (6 – 9 PM)', 'Anytime']
+
+  const responseOptions = isRTL
+    ? ['خلال ٢٤ ساعة', 'خلال ٢ – ٣ أيام', 'خلال أسبوع', 'لا يوجد موعد محدد']
+    : ['Within 24 hours', 'Within 2 – 3 days', 'Within a week', 'No specific deadline']
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -87,7 +83,8 @@ export default function ContactPage() {
           email:         data.get('email'),
           service:       data.get('service'),
           contactMethod: data.get('contactMethod'),
-          preferredDate: data.get('preferredDate'),
+          preferredDate: preferredTime || 'Anytime/أي وقت مناسب',
+          responseWindow: responseWindow || 'No specific deadline/لا يوجد موعد محدد',
           message:       data.get('message'),
         }),
       })
@@ -98,17 +95,24 @@ export default function ContactPage() {
   }
 
   return (
-    <>
+    <main className="bsmc-premium-bg min-h-screen text-[var(--bsmc-charcoal)]">
       {/* Hero */}
-      <section className="min-h-[50vh] flex flex-col justify-end pb-16 px-6 md:px-10 pt-32">
-        <div className={cn('max-w-7xl', isRTL && 'text-right mr-auto')}>
-          <p className="font-mono text-xs tracking-[0.3em] text-[#63A59F] uppercase mb-6">
+      <section className="bsmc-hero-shell relative pt-44 md:pt-52 pb-20 px-8 sm:px-12 md:px-20 lg:px-24 xl:px-32 overflow-hidden">
+        {/* Glow */}
+        <div
+         className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-[radial-gradient(circle_at_center,var(--color-accent-glow),transparent_70%)] pointer-events-none opacity-50" />
+        
+        <div
+          className="relative z-10 mx-auto"
+          style={{ width: 'min(calc(100% - clamp(2rem, 7vw, 8rem)), 78rem)', marginLeft: 'auto', marginRight: 'auto' , marginTop:'500px', marginBottom:'500px' }}
+        >
+          <p className="bsmc-kicker mb-6">
             {c.hero.label}
           </p>
           <h1 className={cn(
-            'font-bold leading-[0.9] text-white',
-            'text-[clamp(3rem,9vw,9rem)]',
-            isRTL ? 'font-arabic' : ''
+            'font-black bsmc-light-title-gradient leading-[1.3] py-2 md:py-3',
+            'text-[clamp(2.4rem,6vw,5.5rem)]',
+            isRTL ? 'font-arabic tracking-normal' : 'font-sans'
           )}>
             {c.hero.headline}
           </h1>
@@ -116,152 +120,226 @@ export default function ContactPage() {
       </section>
 
       {/* Main content */}
-      <section className="section-padding px-6 md:px-10 border-t border-white/5">
+      <section className="py-24">
         <div className={cn(
-          'max-w-7xl mx-auto grid md:grid-cols-2 gap-16 md:gap-24',
-          isRTL && 'direction-rtl'
-        )}>
-          {/* Left — Info */}
-          <div className={cn('flex flex-col gap-10', isRTL && 'items-end text-right')}>
+          'mx-auto grid lg:grid-cols-12 gap-16 lg:gap-24',
+          isRTL && ''
+        )} style={{ width: 'min(calc(100% - clamp(2rem, 7vw, 8rem)), 78rem)', marginLeft: 'auto', marginRight: 'auto' , marginTop:'200px', marginBottom:'200px' }}>
+          {/* Left — Info (4 cols) */}
+          <div className="lg:col-span-4 flex flex-col gap-14">
             <div>
-              <p className="font-mono text-xs tracking-[0.3em] text-[#63A59F] uppercase mb-6">
-                {isRTL ? 'معلومات التواصل' : 'Get in touch'}
+              <p className="font-mono text-xs font-bold tracking-[0.2em] text-[var(--bsmc-modern-teal)] mb-6">
+                {isRTL ? 'التواصل المباشر' : 'Get in touch'}
               </p>
               <a
                 href="mailto:info@bsmc.sa"
-                className="block text-white text-3xl md:text-4xl font-bold hover:text-[#63A59F] transition-colors duration-300 mb-3"
+                className="block text-[var(--bsmc-deep-teal)] text-3xl font-bold hover:text-[var(--bsmc-modern-teal)] transition-colors duration-300 mb-3"
               >
                 info@bsmc.sa
               </a>
-              <p className={cn('text-[#b4b4b4]', isRTL ? 'font-arabic' : '')}>
+              <p className={cn('text-[var(--bsmc-charcoal)]/70 text-lg', isRTL ? 'font-arabic' : '')}>
                 {c.info.city}
               </p>
             </div>
 
             {/* Social */}
-            <div className={cn(isRTL && 'text-right')}>
-              <p className="font-mono text-xs tracking-[0.3em] text-[#63A59F] uppercase mb-4">
+            <div>
+              <p className="font-mono text-xs font-bold tracking-[0.2em] text-[var(--bsmc-modern-teal)] mb-4">
                 {c.info.socialLabel}
               </p>
-              <div className={cn('flex flex-col gap-2', isRTL && 'items-end')}>
+              <div className="flex flex-col gap-2">
                 <a
                   href="https://instagram.com/bsmc.mena"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="font-mono text-sm text-[#b4b4b4] hover:text-white transition-colors duration-300"
+                  className="font-mono text-sm text-[var(--bsmc-charcoal)]/80 font-medium hover:text-[var(--bsmc-deep-teal)] transition-colors duration-300"
                 >
                   Instagram — @bsmc.mena
+                </a>
+                <a
+                  href="https://linkedin.com/company/bsmcosa"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-mono text-sm text-[var(--bsmc-charcoal)]/80 font-medium hover:text-[var(--bsmc-deep-teal)] transition-colors duration-300"
+                >
+                  LinkedIn — BSMC
                 </a>
               </div>
             </div>
 
-            {/* Tagline */}
-            <div className="mt-auto">
-              <p className={cn(
-                'text-white/30 text-5xl md:text-7xl font-bold leading-none',
-                isRTL ? 'font-arabic' : ''
-              )}>
-                {isRTL ? 'BSMC' : 'BSMC'}
-              </p>
+            <div>
+               <p className="font-mono text-xs font-bold tracking-[0.2em] text-[var(--bsmc-modern-teal)] mb-4">
+                 {isRTL ? 'ساعات العمل' : 'Working Hours'}
+               </p>
+               <p className={cn("text-[var(--bsmc-charcoal)]/80 leading-relaxed", isRTL && 'font-arabic')}>
+                 {isRTL ? 'الأحد – الخميس' : 'Sun – Thu'}<br/>
+                 {isRTL ? '٩:٠٠ صباحاً – ٥:٠٠ مساءً' : '9:00 AM – 5:00 PM'}
+               </p>
             </div>
           </div>
 
-          {/* Right — Form */}
-          <div>
+          {/* Right — Form (8 cols) */}
+          <div className={cn('lg:col-span-8 panel-card relative overflow-hidden')}>
+            {/* Soft background line in card */}
+            <div className="absolute top-0 right-0 w-64 h-1 bg-[var(--bsmc-modern-teal)]/20" />
+            <h2 className={cn('text-2xl md:text-3xl font-bold text-[var(--bsmc-deep-teal)] mb-8', isRTL && 'font-arabic')}>
+              {isRTL ? 'شاركنا تفاصيل احتياجك' : 'Share your project brief'}
+            </h2>
+
             {submitted ? (
-              <div className={cn(
-                'flex flex-col items-center justify-center h-full gap-6 text-center py-20',
-                isRTL && 'items-end text-right'
-              )}>
-                <div className="w-16 h-16 rounded-full border-2 border-[#63A59F] flex items-center justify-center">
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#63A59F" strokeWidth="2">
-                    <polyline points="20 6 9 17 4 12"/>
-                  </svg>
-                </div>
-                <p className={cn('text-white text-2xl font-bold', isRTL ? 'font-arabic' : '')}>
-                  {c.form.success}
+              <div className="text-center py-20 bg-[var(--bsmc-soft-teal)]/10 rounded-2xl border border-[var(--bsmc-soft-teal)]">
+                <p className="text-[var(--bsmc-deep-teal)] text-2xl font-bold mb-4">
+                  {isRTL ? 'تم الإرسال بنجاح' : 'Message received.'}
                 </p>
+                <p className="text-[var(--bsmc-charcoal)]/80">
+                  {isRTL ? 'سيتواصل معك فريقنا قريباً.' : 'Our team will be in touch shortly.'}
+                </p>
+                <button
+                  onClick={() => setSubmitted(false)}
+                  className="mt-8 btn-outline px-6 py-2 rounded-lg"
+                >
+                  {isRTL ? 'إرسال رسالة أخرى' : 'Send another message'}
+                </button>
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="flex flex-col gap-8">
-                <div className="grid grid-cols-2 gap-6">
-                  <InputField label={c.form.name}    name="name"    required isRTL={isRTL} />
-                  <InputField label={c.form.company} name="company" isRTL={isRTL} />
-                </div>
-                <div className="grid grid-cols-2 gap-6">
-                  <InputField label={c.form.phone} name="phone" type="tel"   isRTL={isRTL} />
-                  <InputField label={c.form.email} name="email" type="email" required isRTL={isRTL} />
-                </div>
-                <SelectField
-                  label={c.form.service}
-                  name="service"
-                  options={c.form.serviceOptions}
-                  isRTL={isRTL}
-                />
-                <SelectField
-                  label={isRTL ? 'طريقة التواصل المفضلة' : 'Preferred Contact Method'}
-                  name="contactMethod"
-                  options={isRTL
-                    ? ['اتصال هاتفي', 'زيارة مكتبية', 'واتساب', 'بريد إلكتروني']
-                    : ['Phone Call', 'Office Visit', 'WhatsApp', 'Email']}
-                  isRTL={isRTL}
-                />
-                <div>
-                  <label className={cn(
-                    'block font-mono text-xs tracking-widest text-[#b4b4b4] uppercase mb-2',
-                    isRTL && 'text-right'
-                  )}>
-                    {isRTL ? 'الوقت المناسب للتواصل (اختياري)' : 'Best Time to Reach You (optional)'}
-                  </label>
-                  <input
-                    type="text"
-                    name="preferredDate"
-                    placeholder={isRTL ? 'مثال: الأحد – الثلاثاء، ٩ص – ١٢م' : 'e.g. Sun–Tue, 9 AM – 12 PM'}
-                    className={cn(
-                      'w-full bg-transparent border-b border-white/20 pb-3 pt-1',
-                      'text-white placeholder-white/20 outline-none',
-                      'focus:border-[#63A59F] transition-colors duration-300',
-                      isRTL ? 'text-right font-arabic' : ''
-                    )}
+                {/* Name & Company Grid */}
+                <div className="grid-app md:grid-cols-2 lg:grid-cols-2 gap-6">
+                  <InputField
+                    label={c.form.name}
+                    name="name"
+                    required
+                    isRTL={isRTL}
+                    placeholder={isRTL ? 'الاسم بالكامل' : 'Full Name'}
+                  />
+                  <InputField
+                    label={c.form.company}
+                    name="company"
+                    isRTL={isRTL}
+                    placeholder={isRTL ? 'اسم المنشأة' : 'Company Name'}
                   />
                 </div>
-                <div>
-                  <label className={cn(
-                    'block font-mono text-xs tracking-widest text-[#b4b4b4] uppercase mb-2',
-                    isRTL && 'text-right'
-                  )}>
-                    {c.form.message}
+
+                {/* Email & Phone Grid */}
+                <div className="grid-app md:grid-cols-2 lg:grid-cols-2 gap-6">
+                   <InputField
+                    label={c.form.email}
+                    name="email"
+                    type="email"
+                    required
+                    isRTL={isRTL}
+                    placeholder={isRTL ? 'البريد الإلكتروني للعمل' : 'Work Email'}
+                  />
+                  <InputField
+                    label={c.form.phone}
+                    name="phone"
+                    required
+                    isRTL={isRTL}
+                    placeholder={isRTL ? 'المسمى الوظيفي أو رقم الجوال' : 'Phone Number'}
+                  />
+                </div>
+
+                <div className="grid-app md:grid-cols-2 lg:grid-cols-2 gap-6">
+                  <SelectField
+                    label={c.form.service}
+                    name="service"
+                    required
+                    isRTL={isRTL}
+                    options={c.form.serviceOptions}
+                  />
+                  <SelectField
+                    label={isRTL ? 'طريقة التواصل المفضلة' : 'Preferred contact method'}
+                    name="contactMethod"
+                    required
+                    isRTL={isRTL}
+                    options={isRTL ? ['مكالمة هاتفية', 'بريد إلكتروني', 'اجتماع (Zoom/Teams)', 'وتساب'] : ['Phone Call', 'Email', 'Meeting (Zoom/Teams)', 'WhatsApp']}
+                  />
+                </div>
+
+                <div className="flex flex-col md:flex-row gap-6">
+                  {/* Preferred Time (Optional, Luxury Circular Buttons) */}
+                  <div className="w-full md:w-1/2">
+                    <label className={cn('form-label block mb-3')}>
+                      {isRTL ? 'الوقت المناسب للتواصل (اختياري)' : 'Best Time to Reach You (optional)'}
+                    </label>
+                    <div className="flex flex-wrap gap-2.5">
+                      {timeOptions.map((opt) => {
+                        const isSel = preferredTime === opt
+                        return (
+                          <button
+                            type="button"
+                            key={opt}
+                            onClick={() => setPreferredTime(isSel ? '' : opt)}
+                            className={cn(
+                              'px-4 py-2.5 rounded-full border text-xs font-bold transition-all duration-300',
+                              isRTL && 'font-arabic',
+                              isSel
+                                ? 'border-[var(--bsmc-deep-teal)] bg-[var(--bsmc-deep-teal)] text-white shadow-[0_6px_15px_rgba(12,46,54,0.15)]'
+                                : 'border-[var(--bsmc-soft-teal)] text-[var(--bsmc-charcoal)]/75 bg-white hover:border-[var(--bsmc-deep-teal)] hover:text-[var(--bsmc-deep-teal)] hover:bg-[var(--bsmc-soft-teal)]/10'
+                            )}
+                          >
+                            {opt}
+                          </button>
+                        )
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Response Window Selector */}
+                  <div className="w-full md:w-1/2">
+                    <label className={cn('form-label block mb-3')}>
+                      {isRTL ? 'عدد أيام الاستجابة المتوقعة' : 'Expected response window'}
+                    </label>
+                    <div className="flex flex-wrap gap-2.5">
+                      {responseOptions.map((opt) => {
+                        const isSel = responseWindow === opt
+                        return (
+                          <button
+                            type="button"
+                            key={opt}
+                            onClick={() => setResponseWindow(isSel ? '' : opt)}
+                            className={cn(
+                              'px-4 py-2.5 rounded-full border text-xs font-bold transition-all duration-300',
+                              isRTL && 'font-arabic',
+                              isSel
+                                ? 'border-[var(--bsmc-deep-teal)] bg-[var(--bsmc-deep-teal)] text-white shadow-[0_6px_15px_rgba(12,46,54,0.15)]'
+                                : 'border-[var(--bsmc-soft-teal)] text-[var(--bsmc-charcoal)]/75 bg-white hover:border-[var(--bsmc-deep-teal)] hover:text-[var(--bsmc-deep-teal)] hover:bg-[var(--bsmc-soft-teal)]/10'
+                            )}
+                          >
+                            {opt}
+                          </button>
+                        )
+                      })}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="group w-full">
+                  <label className={cn('form-label block')}>
+                    {c.form.message} <span className="text-[var(--bsmc-modern-teal)] text-lg">*</span>
                   </label>
                   <textarea
                     name="message"
-                    rows={4}
-                    className={cn(
-                      'w-full bg-transparent border-b border-white/20 pb-3 pt-1 resize-none',
-                      'text-white placeholder-white/30 outline-none',
-                      'focus:border-[#63A59F] transition-colors duration-300',
-                      isRTL ? 'text-right font-arabic' : ''
-                    )}
+                    required
+                    placeholder={isRTL ? 'بم يمكننا مساعدتك؟' : 'How can we partner with you?'}
+                    className={cn('textarea-field', isRTL && 'font-arabic')}
                   />
                 </div>
-                <MagneticButton className={cn('self-start', isRTL && 'self-end')}>
+
+                <div className="pt-4">
                   <button
                     type="submit"
                     disabled={loading}
-                    className={cn(
-                      'px-10 py-5 rounded-full font-mono font-bold text-sm tracking-widest uppercase',
-                      'bg-[#63A59F] text-[#103D47]',
-                      'hover:bg-white transition-colors duration-300',
-                      'disabled:opacity-50 disabled:cursor-wait'
-                    )}
+                    className="btn-primary w-full md:w-auto px-12 py-4"
                   >
-                    {loading ? '...' : c.form.submit}
+                    {loading ? (isRTL ? 'جاري الإرسال...' : 'Sending...') : c.form.submit}
                   </button>
-                </MagneticButton>
+                </div>
               </form>
             )}
           </div>
         </div>
       </section>
-    </>
+    </main>
   )
 }
